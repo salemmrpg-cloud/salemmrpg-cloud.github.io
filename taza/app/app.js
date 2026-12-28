@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v1.3 · 29 Dec';
+const KEY='taza.v1', VER='v1.4 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -248,7 +248,8 @@ function heroesView(){
    +'<div style="flex:1;min-width:0"><div class="t">'+esc(h.n)+(h.me?' <span class="you">أنت</span>':'')+'</div>'
    +'<div class="s">'+ar(h.e)+' إدخال هذا الشهر</div></div>'
    +'<span class="pill '+(i<3?'g':'')+'">'+ar(h.s)+'</span></div>').join('')+'</div>'
-  +'<div class="note">الترتيب الكامل يظهر يوم '+ar(RANK_DAY)+' من كل شهر فقط، وباقي الشهر تشوف ترتيبك أنت. تصلك رسالة بترتيبك يوم الإعلان.</div>')
+  +'<div class="note">الترتيب الكامل يظهر يوم '+ar(RANK_DAY)+' من كل شهر فقط، وباقي الشهر تشوف ترتيبك أنت. تصلك رسالة بترتيبك يوم الإعلان.</div>'
+  +(ui.rankPreview?'<div class="btns"><button class="b2" data-act="rankpreview">إخفاء المعاينة</button></div>':''))
   :('<div class="card"><div class="erow" style="border:0;padding:0"><div><div class="t">ترتيب الشهر</div><div class="s">يُعلن الترتيب الكامل يوم '+ar(RANK_DAY)+' من كل شهر، ويوصلك ترتيبك في رسالة.</div></div><button class="pill" data-act="rankpreview" style="border:0">معاينة (تجربة)</button></div></div>');
  return '<div class="app"><div class="hd"><div><div class="hi">ترتيب '+HERO_PERIOD+'</div><div class="nm">الأبطال</div></div>'+topbar()+'</div>'
   +'<div class="card heroMe"><div class="rankBig">'+ar(rk)+'</div>'
