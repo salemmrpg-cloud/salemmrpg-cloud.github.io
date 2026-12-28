@@ -87,3 +87,5 @@ html.pu #fourQuantity .qty.conceptMulti{display:flex!important;flex-direction:ro
 html.pu #fourQuantity .qbox:has(#qPc){order:1}
 html.pu #fourQuantity .qbox:has(#qOu){order:2}
 html.pu #fourQuantity .qbox:has(#qCs){order:3}
+/* home tab uses the app's own icon slot, like the other tabs */
+html.pu #puTabHome{--yxg-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}

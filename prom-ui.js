@@ -90,7 +90,7 @@
     if(document.getElementById('puTabHome')){ Array.prototype.forEach.call(sub.children,function(el){ if(el.id!=='puTabHome'&&el.id!=='tabEntry'&&el.id!=='tabMine'){ el.classList.add('hidden'); el.style.display='none'; } }); return; }
     var home=document.createElement('button');
     home.id='puTabHome'; home.type='button'; home.className='tab';
-    home.innerHTML='<span>🏠</span><span>الرئيسية</span>';
+    home.innerHTML='الرئيسية';
     home.addEventListener('click',function(){ showHome(true); });
     sub.insertBefore(home, sub.firstChild);
     // keep only: home, entry, mine in the bar (chat lives in the header)
