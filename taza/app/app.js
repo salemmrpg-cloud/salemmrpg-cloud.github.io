@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v1.1 · 29 Dec';
+const KEY='taza.v1', VER='v1.2 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -210,53 +210,33 @@ function targetsView(){
 }
 
 const HEROES=[
- {n:'خالد العمري',s:96,e:214},
- {n:'ماجد الشهري',s:88,e:196},
- {n:'سليم الحربي',s:74,e:151,me:true},
- {n:'فيصل القحطاني',s:71,e:143},
- {n:'سامي الزهراني',s:66,e:131},
- {n:'نواف الدوسري',s:61,e:124},
- {n:'تركي المالكي',s:57,e:118},
- {n:'ياسر الغامدي',s:52,e:109},
- {n:'بندر العتيبي',s:47,e:98},
- {n:'راشد الحربي',s:43,e:91},
- {n:'عبدالله السبيعي',s:38,e:84},
- {n:'مشعل الجهني',s:33,e:72}
+ {s:96,e:214},
+ {s:88,e:196},
+ {s:74,e:151,me:true},
+ {s:71,e:143},
+ {s:66,e:131},
+ {s:61,e:124},
+ {s:57,e:118},
+ {s:52,e:109},
+ {s:47,e:98},
+ {s:43,e:91},
+ {s:38,e:84},
+ {s:33,e:72}
 ];
 const HERO_PERIOD='ديسمبر ٢٠٢٦';
 function heroRank(){const i=HEROES.findIndex(h=>h.me);return i<0?0:i+1}
-function certSheet(){
- if(!ui.cert)return '';
- const me=HEROES.find(h=>h.me)||{n:'—',s:0,e:0},rk=heroRank();
- return '<div class="certov" data-act="closecert"><div class="cert" data-stop="1">'
-  +'<div class="cmark">🏆</div>'
-  +'<div class="ctitle">شهادة تقدير</div>'
-  +'<div class="cname">'+esc(me.n)+'</div>'
-  +'<div class="ctext">لحصوله على المركز '+ar(rk)+' في ترتيب الأبطال<br>'+HERO_PERIOD+'</div>'
-  +'<div class="cscore">'+ar(me.s)+' نقطة · '+ar(me.e)+' إدخال</div>'
-  +'<div class="cfoot">TaZa · نسخة تجريبية</div>'
-  +'<button class="b2" data-act="closecert" style="margin-top:14px">إغلاق</button>'
-  +'</div></div>';
-}
 function heroesView(){
  const me=HEROES.find(h=>h.me)||{s:0,e:0},rk=heroRank(),lead=HEROES[0].s;
  const pct=Math.max(4,Math.min(100,Math.round(me.s/Math.max(1,lead)*100)));
- const medal=i=>i===0?'g1':i===1?'g2':i===2?'g3':'';
- const rows=HEROES.map((h,i)=>{
-  return '<div class="erow'+(h.me?' me':'')+'"><div class="rank '+medal(i)+'">'+ar(i+1)+'</div>'
-   +'<div style="flex:1;min-width:0"><div class="t">'+esc(h.n)+(h.me?' <span class="you">أنت</span>':'')+'</div>'
-   +'<div class="s">'+ar(h.e)+' إدخال هذا الشهر</div></div>'
-   +'<span class="pill '+(i<3?'g':'')+'">'+ar(h.s)+'</span></div>';
- }).join('');
  return '<div class="app"><div class="hd"><div><div class="hi">ترتيب '+HERO_PERIOD+'</div><div class="nm">الأبطال</div></div>'+topbar()+'</div>'
-  +'<div class="card heroMe"><div class="erow" style="border:0;padding:0"><div><div class="t">ترتيبك</div><div class="s">'+ar(rk)+' من '+ar(HEROES.length)+' مروج · '+ar(me.e)+' إدخال</div></div><span class="pill g">'+ar(me.s)+' نقطة</span></div>'
+  +'<div class="card heroMe"><div class="rankBig">'+ar(rk)+'</div>'
+  +'<div class="rankOf">من '+ar(HEROES.length)+' مروج في منطقتك</div>'
   +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
-  +'<div class="s">تفصلك '+ar(Math.max(0,lead-me.s))+' نقطة عن المركز الأول</div></div>'
-  +'<div class="sect"><h2>ترتيب الشهر</h2><span class="s">'+ar(HEROES.length)+' مروج</span></div>'
-  +'<div class="card">'+rows+'</div>'
-  +'<div class="card certCard"><div class="erow" style="border:0;padding:0"><div><div class="t">شهادتك</div><div class="s">المركز '+ar(rk)+' · '+HERO_PERIOD+'</div></div><button class="pill g" data-act="cert" style="border:0">🏅 عرض</button></div></div>'
+  +'<div class="erow" style="border:0;padding:8px 0 0"><div><div class="t">نقاطك</div><div class="s">'+ar(me.e)+' إدخال هذا الشهر</div></div><span class="pill g">'+ar(me.s)+' نقطة</span></div>'
+  +'<div class="s" style="margin-top:6px">تفصلك '+ar(Math.max(0,lead-me.s))+' نقطة عن المركز الأول</div></div>'
+  +'<div class="card"><div class="erow" style="border:0;padding:0"><div><div class="t">كيف تزيد نقاطك</div><div class="s">كل إدخال صحيح وكل زيارة مكتملة تضيف لك نقاطًا، ويُصفَّر الترتيب أول كل شهر.</div></div></div></div>'
   +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
-  +dock('home')+drawer()+marketSheet()+certSheet()+'</div>';
+  +dock('home')+drawer()+marketSheet()+'</div>';
 }
 function render(){
  const u=user(),r=(location.hash||'').replace('#','')||'/';
@@ -434,8 +414,6 @@ document.addEventListener('click',e=>{
   if(act==='drawer'){ui.drawer=true;render();return}
   if(act==='closedrawer'){ui.drawer=false;render();return}
   if(act==='market'){ui.sheet=true;render();return}
-  if(act==='cert'){ui.cert=true;render();return}
-  if(act==='closecert'){ui.cert=false;render();return}
   if(act==='closesheet'){ui.sheet=false;render();return}
   if(act==='theme'){db.theme=db.theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',db.theme);persist();render();return}
   if(act==='update'){doUpdate();return}

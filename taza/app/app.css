@@ -243,3 +243,13 @@ html[data-theme="dark"] .xtile.t-30 b{color:#f7c979}
 html[data-theme="dark"] .qcard .qminus{background:#1d2740;border-color:#2c3a56;color:#dfe7f5}
 html[data-theme="dark"] .qcard .qplus{background:#2c3d61}
 html[data-theme="dark"] .backlink{color:#8fb4ff}
+
+/* ---- v1.2: promoter sees only his own standing ---- */
+.heroMe{text-align:center}
+.heroMe .rankBig{font-size:54px;font-weight:800;color:var(--navy);line-height:1}
+.heroMe .rankOf{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
+.heroMe .bar{height:8px;border-radius:999px;background:#eef2f8;overflow:hidden;margin:10px 0 6px}
+.heroMe .bar i{display:block;height:100%;background:var(--green);border-radius:999px}
+.heroMe .erow .t,.heroMe .s{text-align:right}
+html[data-theme="dark"] .heroMe .rankBig{color:#e8eef8}
+html[data-theme="dark"] .heroMe .bar{background:#22304f}
