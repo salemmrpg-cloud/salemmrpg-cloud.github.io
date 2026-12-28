@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.8 · 29 Dec';
+const KEY='taza.v1', VER='v0.9 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -50,7 +50,7 @@ const myEntries=()=>db.entries.slice().sort((a,b)=>b.at-a.at);
 const todayEntries=()=>myEntries().filter(e=>e.day===riyadhToday());
 function toast(t){const el=$('#toast span');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
 let draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
-let ui={drawer:false,sheet:false,cam:null,mfr:null,stream:null};
+let ui={drawer:false,sheet:false,cam:null,mfr:null,stream:null,cert:false};
 
 function topbar(extra){
  return '<div class="topbar">'+(extra||'')+'<button class="tb" data-act="drawer">☰</button></div>';
@@ -103,6 +103,7 @@ function homeView(){
  +topbar('<button class="tb" data-go="#/messages">💬</button>')+'</div>'
  +'<div class="card visit" data-go="#/markets"><div><div class="lbl">'+(v?'زيارة مفتوحة · '+ar(Math.max(0,Math.round((Date.now()-v.startedAt)/60000)))+' دقيقة':'السوق الحالي')+'</div><div class="mk">'+esc(curMarket().name)+'</div></div><button class="btn-scan" data-go="#/entry">امسح الباركود</button></div>'
  +'<div class="tiles">'+tile('now')+tile('b30')+tile('b60')+tile('b90')+'</div>'
+ +'<div class="card heroMini" data-go="#/heroes"><div class="erow" style="border:0;padding:0"><div><div class="t">🏆 الأبطال</div><div class="s">ترتيبك '+ar(heroRank())+' من '+ar(HEROES.length)+' · '+ar((HEROES.find(h=>h.me)||{s:0}).s)+' نقطة</div></div><span class="pill g">عرض</span></div></div>'
  +'<div class="sect"><h2>آخر إدخالاتك</h2><a href="#/entries" data-go="#/entries">الكل</a></div><div class="card">'+rows+'</div>'
  +dock('home')+drawer()+marketSheet()+'</div>';
 }
@@ -215,9 +216,54 @@ function targetsView(){
  const te=todayEntries().length,p=Math.min(100,Math.round(te/Math.max(1,user().goal)*100));
  return simple('أهدافي','<div class="card"><div class="erow"><div class="t">هدف اليوم</div><span class="pill '+(p>=100?'g':'a')+'">'+ar(te)+' / '+ar(user().goal)+'</span></div><div class="erow"><div class="t">نسبة الإنجاز</div><span class="pill">'+ar(p)+'٪</span></div></div>');
 }
+const HEROES=[
+ {n:'خالد العمري',s:96,e:214},
+ {n:'ماجد الشهري',s:88,e:196},
+ {n:'سليم الحربي',s:74,e:151,me:true},
+ {n:'فيصل القحطاني',s:71,e:143},
+ {n:'سامي الزهراني',s:66,e:131},
+ {n:'نواف الدوسري',s:61,e:124},
+ {n:'تركي المالكي',s:57,e:118},
+ {n:'ياسر الغامدي',s:52,e:109},
+ {n:'بندر العتيبي',s:47,e:98},
+ {n:'راشد الحربي',s:43,e:91},
+ {n:'عبدالله السبيعي',s:38,e:84},
+ {n:'مشعل الجهني',s:33,e:72}
+];
+const HERO_PERIOD='ديسمبر ٢٠٢٦';
+function heroRank(){const i=HEROES.findIndex(h=>h.me);return i<0?0:i+1}
+function certSheet(){
+ if(!ui.cert)return '';
+ const me=HEROES.find(h=>h.me)||{n:'—',s:0,e:0},rk=heroRank();
+ return '<div class="certov" data-act="closecert"><div class="cert" data-stop="1">'
+  +'<div class="cmark">🏆</div>'
+  +'<div class="ctitle">شهادة تقدير</div>'
+  +'<div class="cname">'+esc(me.n)+'</div>'
+  +'<div class="ctext">لحصوله على المركز '+ar(rk)+' في ترتيب الأبطال<br>'+HERO_PERIOD+'</div>'
+  +'<div class="cscore">'+ar(me.s)+' نقطة · '+ar(me.e)+' إدخال</div>'
+  +'<div class="cfoot">TaZa · نسخة تجريبية</div>'
+  +'<button class="b2" data-act="closecert" style="margin-top:14px">إغلاق</button>'
+  +'</div></div>';
+}
 function heroesView(){
- const rows=[{n:'مروج أ',s:96},{n:'مروج ب',s:88},{n:'أنت',s:74}].map((h,i)=>'<div class="erow"><div class="t">'+esc(h.n)+'</div><span class="pill '+(i===0?'g':'')+'">'+ar(h.s)+'</span></div>').join('');
- return simple('الأبطال','<div class="card">'+rows+'</div>');
+ const me=HEROES.find(h=>h.me)||{s:0,e:0},rk=heroRank(),lead=HEROES[0].s;
+ const pct=Math.max(4,Math.min(100,Math.round(me.s/Math.max(1,lead)*100)));
+ const medal=i=>i===0?'g1':i===1?'g2':i===2?'g3':'';
+ const rows=HEROES.map((h,i)=>{
+  return '<div class="erow'+(h.me?' me':'')+'"><div class="rank '+medal(i)+'">'+ar(i+1)+'</div>'
+   +'<div style="flex:1;min-width:0"><div class="t">'+esc(h.n)+(h.me?' <span class="you">أنت</span>':'')+'</div>'
+   +'<div class="s">'+ar(h.e)+' إدخال هذا الشهر</div></div>'
+   +'<span class="pill '+(i<3?'g':'')+'">'+ar(h.s)+'</span></div>';
+ }).join('');
+ return '<div class="app"><div class="hd"><div><div class="hi">ترتيب '+HERO_PERIOD+'</div><div class="nm">الأبطال</div></div>'+topbar()+'</div>'
+  +'<div class="card heroMe"><div class="erow" style="border:0;padding:0"><div><div class="t">ترتيبك</div><div class="s">'+ar(rk)+' من '+ar(HEROES.length)+' مروج · '+ar(me.e)+' إدخال</div></div><span class="pill g">'+ar(me.s)+' نقطة</span></div>'
+  +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+  +'<div class="s">تفصلك '+ar(Math.max(0,lead-me.s))+' نقطة عن المركز الأول</div></div>'
+  +'<div class="sect"><h2>ترتيب الشهر</h2><span class="s">'+ar(HEROES.length)+' مروج</span></div>'
+  +'<div class="card">'+rows+'</div>'
+  +'<div class="card certCard"><div class="erow" style="border:0;padding:0"><div><div class="t">شهادتك</div><div class="s">المركز '+ar(rk)+' · '+HERO_PERIOD+'</div></div><button class="pill g" data-act="cert" style="border:0">🏅 عرض</button></div></div>'
+  +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
+  +dock('home')+drawer()+marketSheet()+certSheet()+'</div>';
 }
 function render(){
  const u=user(),r=(location.hash||'').replace('#','')||'/';
@@ -395,6 +441,8 @@ document.addEventListener('click',e=>{
   if(act==='drawer'){ui.drawer=true;render();return}
   if(act==='closedrawer'){ui.drawer=false;render();return}
   if(act==='market'){ui.sheet=true;render();return}
+  if(act==='cert'){ui.cert=true;render();return}
+  if(act==='closecert'){ui.cert=false;render();return}
   if(act==='closesheet'){ui.sheet=false;render();return}
   if(act==='theme'){db.theme=db.theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',db.theme);persist();render();return}
   if(act==='update'){doUpdate();return}
