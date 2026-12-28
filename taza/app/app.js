@@ -205,7 +205,7 @@ function simple(title,body){
 }
 function requestView(){
  db.requests=db.requests||[];
- const list=db.requests.map(r=>'<div class="erow"><div style="min-width:0"><div class="t">'+esc(r.name||'—')+'</div><div class="s">'+esc(r.barcode||'')+(r.unit?' · '+esc(r.unit):'')+(r.pcs?' · '+ar(r.pcs)+' بالكرتون':'')+(r.size?' · '+ar(r.size)+' '+esc(r.su||''):'')+'</div><div class="s">'+esc(r.at||'')+'</div>'+(r.reason?'<div class="s">السبب: '+esc(r.reason)+'</div>':'')+'</div></div><span class="pill '+(r.status==='معتمد'?'g':r.status==='مرفوض'?'r':'a')+'">'+esc(r.status||'بانتظار المشرف')+'</span></div>').join('');
+ const list=db.requests.map(r=>'<div class="erow"><div style="min-width:0;flex:1"><div class="t">'+esc(r.name||'—')+'</div><div class="s">'+esc(r.barcode||'')+(r.unit?' · '+esc(r.unit):'')+(r.pcs?' · '+ar(r.pcs)+' بالكرتون':'')+(r.size?' · '+ar(r.size)+' '+esc(r.su||''):'')+'</div><div class="s">'+esc(r.at||'')+'</div>'+(r.reason?'<div class="s">السبب: '+esc(r.reason)+'</div>':'')+'</div><span class="pill '+(r.status==='معتمد'?'g':r.status==='مرفوض'?'r':'a')+'">'+esc(r.status||'بانتظار المشرف')+'</span></div>').join('');
  return simple('طلبات الأصناف','<div class="card"><div class="erow" style="border:0;padding:0"><div><div class="t">صنف غير مسجل؟</div><div class="s">امسح الباركود واكتب بياناته، ويروح للمشرف للاعتماد.</div></div><button class="pill g" data-go="#/newitem" style="border:0">سجّل صنف</button></div></div>'
   +'<div class="card">'+(list||'<div class="empty">ما فيه طلبات بعد</div>')+'</div>');
 }
