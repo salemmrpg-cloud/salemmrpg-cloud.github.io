@@ -239,10 +239,15 @@ function bindDates(){
    el.value=el.value.replace(/[^0-9]/g,'');
    const lim=Number(el.getAttribute('maxlength'))||4;
    if(el.value.length>lim)el.value=el.value.slice(0,lim);
+   if(el===d)draft.day=el.value;else if(el===m)draft.month=el.value;else draft.year=el.value;
    run();
   });
   el.addEventListener('blur',run);
  });
+ const pl=$('#place'),no=$('#notes'),ba=$('#batch');
+ if(pl)pl.addEventListener('change',()=>{draft.place=pl.value});
+ if(no)no.addEventListener('input',()=>{draft.notes=no.value});
+ if(ba)ba.addEventListener('input',()=>{draft.batch=ba.value});
  run();
 }
 function bindSearch(){
