@@ -1,5 +1,5 @@
-const C='taza-v30';
-const SHELL=['/taza/app/','/taza/app/app.css?v=14','/taza/app/app.js?v=28','/taza/app/manifest.webmanifest','/taza/app/vendor/zxing.min.js?v=1'];
+const C='taza-v31';
+const SHELL=['/taza/app/','/taza/app/app.css?v=14','/taza/app/app.js?v=29','/taza/app/manifest.webmanifest','/taza/app/vendor/zxing.min.js?v=1'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
