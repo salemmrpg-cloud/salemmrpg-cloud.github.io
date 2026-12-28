@@ -253,3 +253,8 @@ html[data-theme="dark"] .backlink{color:#8fb4ff}
 .heroMe .erow .t,.heroMe .s{text-align:right}
 html[data-theme="dark"] .heroMe .rankBig{color:#e8eef8}
 html[data-theme="dark"] .heroMe .bar{background:#22304f}
+
+/* ---- v1.3: one-day monthly ranking + rank notification ---- */
+.tb{position:relative}
+.tb .dot{position:absolute;top:7px;left:9px;width:8px;height:8px;border-radius:50%;background:#d33;border:2px solid #fff}
+html[data-theme="dark"] .tb .dot{border-color:#182031}

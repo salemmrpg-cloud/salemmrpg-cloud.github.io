@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v1.2 · 29 Dec';
+const KEY='taza.v1', VER='v1.3 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -14,12 +14,14 @@ const ITEMS=[
  {id:'i8',sku:'12409803',bar:'6281007031325',name:'مياه نستله 4×6',cs:4,ou:6,pc:6}
 ];
 const MSGS=[{from:'المشرف',body:'تذكير: رفع إدخالات سوق ٢ قبل نهاية الدوام.',at:'اليوم ١٤:٢٠'},{from:'الإدارة',body:'تحديث أسعار نسكافيه يبدأ الأحد.',at:'أمس ١٨:٠٥'}];
-function seed(){return {entries:[],session:null,requests:[],msgs:MSGS.slice(),theme:'light',marketId:'m1',visit:null,withdrawals:[]}}
+function seed(){return {entries:[],session:null,requests:[],msgs:MSGS.slice(),msgsRead:false,theme:'light',marketId:'m1',visit:null,withdrawals:[]}}
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
 if(!db||!db.entries){db=seed();persist()}
 if(!db.theme)db.theme='light';
 if(!db.marketId)db.marketId='m1';
 if(db.visit===undefined)db.visit=null;
+if(!db.msgs)db.msgs=MSGS.slice();
+if(db.msgsRead===undefined)db.msgsRead=false;
 if(!db.withdrawals)db.withdrawals=[];
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('مساحة الجهاز امتلأت — احذف صور قديمة')}}
 document.documentElement.setAttribute('data-theme',db.theme);
@@ -50,8 +52,9 @@ const myEntries=()=>db.entries.slice().sort((a,b)=>b.at-a.at);
 const todayEntries=()=>myEntries().filter(e=>e.day===riyadhToday());
 function toast(t){const el=$('#toast span');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
 let draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
-let ui={drawer:false,sheet:false,cam:null,mfr:null,stream:null,cert:false};
+let ui={drawer:false,sheet:false,cam:null,mfr:null,stream:null,rankPreview:false};
 
+function msgBtn(){return '<button class="tb" data-go="#/messages">💬'+(db.msgsRead?'':'<i class="dot"></i>')+'</button>'}
 function topbar(extra){
  return '<div class="topbar">'+(extra||'')+'<button class="tb" data-act="drawer">☰</button></div>';
 }
@@ -101,7 +104,7 @@ function homeView(){
   :'<div class="empty">ما فيه إدخالات بعد — ابدأ من زر «إدخال»</div>';
  const v=db.visit;
  return '<div class="app"><div class="hd"><div><div class="hi">'+greet()+'</div><div class="nm">'+esc(user().name)+'</div></div>'
- +topbar('<button class="tb" data-go="#/messages">💬</button>')+'</div>'
+ +topbar(msgBtn())+'</div>'
  +'<div class="visit" data-go="#/markets"><div class="lbl">'+(v?'زيارتك الحالية · '+ar(Math.max(0,Math.round((Date.now()-v.startedAt)/60000)))+' دقيقة':'زيارتك الحالية')+'</div><div class="mk">'+esc(curMarket().name)+'</div><button class="btn-scan" data-go="#/entry">امسح الباركود</button></div>'
  +'<div class="tiles">'+tile('now')+tile('b30')+tile('b60')+tile('b90')+'</div>'
  +'<div class="sect"><h2>آخر إدخالاتك</h2><a href="#/entries" data-go="#/entries">'+ar(total)+' إدخال</a></div><div class="card">'+rows+'</div>'
@@ -156,7 +159,7 @@ function entryView(){
  const q=draft.q;
  const thumbs=draft.photos.length?'<div class="thumbs">'+draft.photos.map((p,i)=>'<span class="del"><img src="'+p+'"><b data-photo="'+i+'">×</b></span>').join('')+'</div>':'';
  const qcard=(cap,key)=>'<div class="qcard"><div class="qcap">'+cap+'</div><button class="qplus" data-q="'+key+'" data-d="1">+</button><div class="qval">'+ar(q[key])+'</div><button class="qminus" data-q="'+key+'" data-d="-1">−</button></div>';
- return '<div class="app"><div class="hd"><div><div class="nm">إدخال صنف</div><div class="hi">خطوة واحدة في شاشة واحدة · '+esc(curMarket().name)+'</div></div>'+topbar('<button class="tb" data-go="#/messages">💬</button>')+'</div>'
+ return '<div class="app"><div class="hd"><div><div class="nm">إدخال صنف</div><div class="hi">خطوة واحدة في شاشة واحدة · '+esc(curMarket().name)+'</div></div>'+topbar(msgBtn())+'</div>'
  +'<div class="scanbox"><div class="sbTitle">امسح الباركود</div><div class="sbSub">أو اكتب الاسم أو الكود</div>'
  +'<div class="chips" style="justify-content:center;margin-top:10px"><button class="chip" data-act="cam">📷 الكاميرا</button><button class="chip" data-act="gallery">🖼 من الصور</button><button class="chip" data-act="scan">⌨ كتابة</button></div></div>'
  +'<input id="q" placeholder="اكتب اسم الصنف أو الكود" value=""><div id="hits"></div>'
@@ -201,6 +204,7 @@ function requestView(){
  return simple('طلب صنف جديد','<div class="card"><label>اسم الصنف</label><input id="rname" placeholder="مثال: نسكافيه جولد ٢٠٠جم"><label>الباركود (اختياري)</label><input id="rbar" inputmode="numeric" placeholder=""><div class="btns"><button class="b1" data-act="req">إرسال الطلب</button></div></div><div class="card">'+(list||'<div class="empty">ما فيه طلبات</div>')+'</div>');
 }
 function messagesView(){
+ if(!db.msgsRead){db.msgsRead=true;persist()}
  const rows=db.msgs.map(m=>'<div class="erow"><div><div class="t">'+esc(m.from)+'</div><div class="s">'+esc(m.body)+'</div></div><span class="pill">'+esc(m.at)+'</span></div>').join('');
  return simple('الرسائل','<div class="card">'+(rows||'<div class="empty">ما فيه رسائل</div>')+'</div>');
 }
@@ -210,30 +214,49 @@ function targetsView(){
 }
 
 const HEROES=[
- {s:96,e:214},
- {s:88,e:196},
- {s:74,e:151,me:true},
- {s:71,e:143},
- {s:66,e:131},
- {s:61,e:124},
- {s:57,e:118},
- {s:52,e:109},
- {s:47,e:98},
- {s:43,e:91},
- {s:38,e:84},
- {s:33,e:72}
+ {n:'خالد العمري',s:96,e:214},
+ {n:'ماجد الشهري',s:88,e:196},
+ {n:'سليم الحربي',s:74,e:151,me:true},
+ {n:'فيصل القحطاني',s:71,e:143},
+ {n:'سامي الزهراني',s:66,e:131},
+ {n:'نواف الدوسري',s:61,e:124},
+ {n:'تركي المالكي',s:57,e:118},
+ {n:'ياسر الغامدي',s:52,e:109},
+ {n:'بندر العتيبي',s:47,e:98},
+ {n:'راشد الحربي',s:43,e:91},
+ {n:'عبدالله السبيعي',s:38,e:84},
+ {n:'مشعل الجهني',s:33,e:72}
 ];
+const RANK_DAY=1;
+function isRankDay(){
+ if(ui.rankPreview)return true;
+ const d=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',day:'2-digit'}).format(new Date()));
+ return d===RANK_DAY;
+}
+function rankMsg(){
+ const me=HEROES.find(h=>h.me)||{s:0,e:0},rk=heroRank();
+ return {from:'الإدارة',kind:'rank',body:'ترتيبك في '+HERO_PERIOD+': '+ar(rk)+' من '+ar(HEROES.length)+' مروج · '+ar(me.s)+' نقطة. الترتيب الكامل معروض اليوم فقط في صفحة الأبطال.',at:'اليوم ٠٨:٠٠'};
+}
 const HERO_PERIOD='ديسمبر ٢٠٢٦';
 function heroRank(){const i=HEROES.findIndex(h=>h.me);return i<0?0:i+1}
 function heroesView(){
  const me=HEROES.find(h=>h.me)||{s:0,e:0},rk=heroRank(),lead=HEROES[0].s;
  const pct=Math.max(4,Math.min(100,Math.round(me.s/Math.max(1,lead)*100)));
+ const medal=i=>i===0?'g1':i===1?'g2':i===2?'g3':'';
+ const list=isRankDay()?('<div class="sect"><h2>ترتيب الشهر</h2><span class="s">معروض اليوم فقط</span></div>'
+  +'<div class="card">'+HEROES.map((h,i)=>'<div class="erow'+(h.me?' me':'')+'"><div class="rank '+medal(i)+'">'+ar(i+1)+'</div>'
+   +'<div style="flex:1;min-width:0"><div class="t">'+esc(h.n)+(h.me?' <span class="you">أنت</span>':'')+'</div>'
+   +'<div class="s">'+ar(h.e)+' إدخال هذا الشهر</div></div>'
+   +'<span class="pill '+(i<3?'g':'')+'">'+ar(h.s)+'</span></div>').join('')+'</div>'
+  +'<div class="note">الترتيب الكامل يظهر يوم '+ar(RANK_DAY)+' من كل شهر فقط، وباقي الشهر تشوف ترتيبك أنت. تصلك رسالة بترتيبك يوم الإعلان.</div>')
+  :('<div class="card"><div class="erow" style="border:0;padding:0"><div><div class="t">ترتيب الشهر</div><div class="s">يُعلن الترتيب الكامل يوم '+ar(RANK_DAY)+' من كل شهر، ويوصلك ترتيبك في رسالة.</div></div><button class="pill" data-act="rankpreview" style="border:0">معاينة (تجربة)</button></div></div>');
  return '<div class="app"><div class="hd"><div><div class="hi">ترتيب '+HERO_PERIOD+'</div><div class="nm">الأبطال</div></div>'+topbar()+'</div>'
   +'<div class="card heroMe"><div class="rankBig">'+ar(rk)+'</div>'
   +'<div class="rankOf">من '+ar(HEROES.length)+' مروج في منطقتك</div>'
   +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
   +'<div class="erow" style="border:0;padding:8px 0 0"><div><div class="t">نقاطك</div><div class="s">'+ar(me.e)+' إدخال هذا الشهر</div></div><span class="pill g">'+ar(me.s)+' نقطة</span></div>'
   +'<div class="s" style="margin-top:6px">تفصلك '+ar(Math.max(0,lead-me.s))+' نقطة عن المركز الأول</div></div>'
+  +list
   +'<div class="card"><div class="erow" style="border:0;padding:0"><div><div class="t">كيف تزيد نقاطك</div><div class="s">كل إدخال صحيح وكل زيارة مكتملة تضيف لك نقاطًا، ويُصفَّر الترتيب أول كل شهر.</div></div></div></div>'
   +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
   +dock('home')+drawer()+marketSheet()+'</div>';
@@ -414,6 +437,7 @@ document.addEventListener('click',e=>{
   if(act==='drawer'){ui.drawer=true;render();return}
   if(act==='closedrawer'){ui.drawer=false;render();return}
   if(act==='market'){ui.sheet=true;render();return}
+  if(act==='rankpreview'){ui.rankPreview=!ui.rankPreview;render();return}
   if(act==='closesheet'){ui.sheet=false;render();return}
   if(act==='theme'){db.theme=db.theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',db.theme);persist();render();return}
   if(act==='update'){doUpdate();return}
@@ -474,6 +498,7 @@ function saveEntry(){
  draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
  render();toast('انحفظ');
 }
+if(!db.msgs.some(m=>m.kind==='rank')){db.msgs.unshift(rankMsg());db.msgsRead=false;persist()}
 window.addEventListener('hashchange',()=>{stopCam();render()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 window.addEventListener('pagehide',stopCam);
