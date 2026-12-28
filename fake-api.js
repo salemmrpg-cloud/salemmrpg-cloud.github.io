@@ -26,7 +26,8 @@
 
   /* markets as the app expects: objects, not bare names */
   var MKT=(function(){
-    var cityOf={}; D.entries.forEach(function(e){ if(e.m && !cityOf[e.m]) cityOf[e.m]=e.c||'مكة'; });
+    var AR={'Makkah':'مكة','Taif':'الطائف','Jeddah':'جدة','Riyadh':'الرياض','Madinah':'المدينة','Dammam':'الدمام','Abha':'أبها','Buraidah':'بريدة','Tabuk':'تبوك','Hail':'حائل','Najran':'نجران','Jazan':'جازان'};
+    var cityOf={}; D.entries.forEach(function(e){ if(e.m && !cityOf[e.m]) cityOf[e.m]=AR[e.c]||e.c||'مكة'; });
     return D.markets.map(function(m,i){
       return {m:m, c:cityOf[m]||'مكة', ch:'سلسلة '+(1+(i%4)), s:D.sups.length?D.sups[i%D.sups.length]:'مشرف ١', cu:m};
     });
@@ -59,7 +60,8 @@
     y_msg_inbox:'msgInbox', y_msg_targets:'msgTargets', y_msg_send:'msgSend', y_msg_unread:'msgUnread', y_msg_read:'msgRead',
     y_follow_up:'followUp', y_fu_list:'fuList', y_change_log:'changeLog', yx_admin_watch:'adminWatch', y_req_list:'listReqs',
     y_market_reqs:'listMarketReqs', y_sup_ping:'ping', yx_unified_login:'login', y_sup_pw_login:'login', y_sup_device_login:'login',
-    y_claim:'login', y_check_emp:'login', y_sup_code_get:'codeInfo', y_prom_code_get:'codeInfo', y_sp_list:'emptyList', y_sp_team:'emptyList'
+    y_claim:'login', y_check_emp:'login', yx_goal_mine:'goalMine', yx_market_before:'marketBefore',
+    y_market_history:'marketHistory', yx_market_expiry_alert_60:'expiry60', y_sup_code_get:'codeInfo', y_prom_code_get:'codeInfo', y_sp_list:'emptyList', y_sp_team:'emptyList'
   };
   var LAST_ROLE=(location.pathname.indexOf('/sup')===0)?'supervisor':'promoter';
   window.__UNMAPPED=window.__UNMAPPED||[];
@@ -76,6 +78,10 @@
     login:function(){ var sup=(LAST_ROLE==='supervisor');
       return sup ? {ok:true, token:'demo-token', role:'supervisor', name:'مشرف تجريبي', region:'sa', exp:Date.now()+12*36e5}
                  : {ok:true, token:'demo-token', role:'promoter', name:'مروج أ', emp:'1001', code:'demo', city:(MKT[0]||{}).c, sup:(MKT[0]||{}).s, mk:MYMK, cov:[], region:'sa', exp:Date.now()+12*36e5}; },
+    goalMine:function(b){ return {market:(b&&b.mname)||'', day:todayISO(), count:2, goal:6}; },
+    marketBefore:function(){ return D.items.slice(0,40).map(function(a){ return String(a[1]); }); },
+    marketHistory:function(){ return D.entries.slice(0,30).map(function(e){ return {sku:e.sku, desc:(itemOf(e.sku)||{}).desc||e.sku, ar:(itemOf(e.sku)||{}).ar||'', exp:e.exp, expiry:e.exp, cs:+e.ctn||0, ou:+e.pkt||0, pc:+e.pcs||0}; }); },
+    expiry60:function(b){ return {market:(b&&b.mname)||'', day:todayISO(), count:7}; },
     ping:function(){ return {ok:true}; },
     codeInfo:function(){ return {ok:true, demo:true}; },
     emptyList:function(){ return []; },
