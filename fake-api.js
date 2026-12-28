@@ -60,17 +60,7 @@
       };
     },
     checkSup:function(){ return {name:'مشرف تجريبي', region:'all'}; },
-    me:function(b){ var t=String((b&&b.tok)||''); if(/demo-prom/.test(t)) return {ok:true, role:'promoter', name:'مروج أ', emp:'1001', city:'مكة', sup:'مشرف ١', region:'sa'};
-      return {ok:true, role:'supervisor', name:'مشرف تجريبي', code:'demo', region:'sa', cities:D.markets.map(function(m){return m;})}; },
-    login:function(b){ var id=String((b&&(b.p_identifier||b.id||b.emp))||''); var numeric=/^\d+$/.test(id);
-      if(numeric) return {ok:true, token:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZW1vIiwicm9sZSI6ImRlbW8ifQ.demo-prom', role:'promoter', name:'مروج أ', region:'sa', exp:Date.now()+12*36e5};
-      return {ok:true, token:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZW1vIiwicm9sZSI6ImRlbW8ifQ.demo-sup', role:'supervisor', name:'مشرف تجريبي', region:'sa', exp:Date.now()+12*36e5}; },
-    ping:function(){ return {ok:true}; },
-    codeInfo:function(){ return {ok:true, demo:true}; },
-    emptyList:function(){ return []; },
-    checkAccess:function(){ return {ok:true, role:'s', name:'مشرف تجريبي', region:'all'}; },
-    checkEmp:function(){ return {ok:true, role:'p', name:'مروج أ'}; },
-    myPerms:function(){ return {msg:true, req:true, activity:true, stores:true}; },
+    me:function(){ return {ok:true, role:'promoter', name:'مروج أ', emp:'1001', city:'مكة', sup:'مشرف ١', region:'sa'}; },
     promActivity:promActivity,
     getSupEntries:entryRows,
     getMyEntries:function(){ return entryRows().slice(0,24); },
