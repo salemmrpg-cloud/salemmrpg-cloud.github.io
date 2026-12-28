@@ -18,7 +18,7 @@
       return {
         time:e.t, market:e.m, city:e.c, sku:e.sku, desc:(itemOf(e.sku)||{}).desc||e.sku,
         ar:(itemOf(e.sku)||{}).ar||'', cat:(itemOf(e.sku)||{}).cat||'أصناف',
-        exp:e.exp, left:(d==null?'':d), ctn:e.ctn, ou:e.pkt, pcs:e.pcs,
+        exp:e.exp, expiry:e.exp, left:(d==null?'':d), cs:(+e.ctn||0), ou:(+e.pkt||0), pc:(+e.pcs||0), ctn:e.ctn, pkt:e.pkt, pcs:e.pcs,
         prom:e.prom, sup:e.sup, status:(d!=null&&d<90)?'قريب':'سليم'
       };
     });
