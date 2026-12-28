@@ -60,7 +60,8 @@
       };
     },
     checkSup:function(){ return {name:'مشرف تجريبي', region:'all'}; },
-    me:function(){ return {ok:true, role:'promoter', name:'مروج أ', emp:'1001', city:'مكة', sup:'مشرف ١', region:'sa'}; },
+    me:function(){ return {ok:true, role:'supervisor', name:'مشرف تجريبي', code:'demo', region:'sa',
+      cities:D.markets.slice(), perms:{msg:true,req:true,activity:true,stores:true,pdf:true}}; },
     login:function(){ return {ok:true, token:'demo-token', role:'supervisor', name:'مشرف تجريبي', region:'sa', exp:Date.now()+12*36e5}; },
     ping:function(){ return {ok:true}; },
     codeInfo:function(){ return {ok:true, demo:true}; },
