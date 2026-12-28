@@ -36,7 +36,7 @@ const myEntries=()=>db.entries.slice().sort((a,b)=>b.at-a.at);
 const todayEntries=()=>myEntries().filter(e=>e.day===riyadhToday());
 function toast(t){const el=$('#toast span');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
 let draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
-let ui={drawer:false,sheet:false,cam:null,reader:null,stream:null};
+let ui={drawer:false,sheet:false,cam:null,mfr:null,stream:null};
 
 function topbar(extra){
  return '<div class="topbar">'+(extra||'')+'<button class="tb" data-act="drawer">☰</button></div>';
@@ -180,22 +180,38 @@ function onPhotos(e){
  });
  e.target.value='';
 }
-function zxReader(){
- const hints=new Map();
- hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.QR_CODE]);
- hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
- return new ZXing.BrowserMultiFormatReader(hints,300);
+function zxHints(){
+ const h=new Map();
+ h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.QR_CODE]);
+ h.set(ZXing.DecodeHintType.TRY_HARDER,true);
+ return h;
+}
+function decodeCanvas(cv){
+ if(!window.ZXing)return null;
+ try{
+  if(!ui.mfr){ui.mfr=new ZXing.MultiFormatReader();ui.mfr.setHints(zxHints())}
+  const src=new ZXing.HTMLCanvasElementLuminanceSource(cv);
+  const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src));
+  const res=ui.mfr.decode(bmp);
+  return res&&res.getText?res.getText():null;
+ }catch(e){return null}
 }
 function matchCode(raw){
  const c=String(raw||'').replace(/\D/g,'');
  if(!c)return null;
  return ITEMS.find(i=>i.bar===c||i.sku===c||i.bar.slice(-13)===c.slice(-13)||i.sku===c.slice(-7))||null;
 }
+function onCode(raw){
+ const hit=matchCode(raw);
+ if(hit){draft.itemId=hit.id;render();toast('انقرأ: '+hit.name);return true}
+ toast('باركود غير مسجل: '+raw);
+ return false;
+}
 async function startCam(){
  if(!window.ZXing){toast('قارئ الباركود ما حمّل — اضغط تحديث التطبيق');return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة — استخدم «من الصور»');return}
  const v=$('#camv');if(!v)return;
- v.setAttribute('playsinline','true');v.setAttribute('webkit-playsinline','true');v.muted=true;v.autoplay=true;
+ v.setAttribute('playsinline','true');v.setAttribute('webkit-playsinline','true');v.muted=true;
  try{
   ui.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
  }catch(err){
@@ -205,39 +221,34 @@ async function startCam(){
  }
  v.srcObject=ui.stream;v.classList.remove('hide');
  try{await v.play()}catch(e){}
- ui.reader=zxReader();
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
  let n=0;
- ui.cam=setInterval(async()=>{
+ ui.cam=setInterval(()=>{
   n++;
-  if(n>120){stopCam();toast('ما لقيت باركود — قرّب الكاميرا أو استخدم «من الصور»');return}
-  try{
-   const res=await ui.reader.decodeFromVideoElement(v);
-   if(res&&res.getText){
-    const raw=res.getText(),hit=matchCode(raw);stopCam();
-    if(hit){draft.itemId=hit.id;render();toast('انقرأ: '+hit.name)}
-    else{toast('باركود غير مسجل: '+raw)}
-   }
-  }catch(e){}
- },400);
+  if(n>150){stopCam();toast('ما لقيت باركود — قرّب الكاميرا أو استخدم «من الصور»');return}
+  if(v.readyState<2||!v.videoWidth)return;
+  const w=Math.min(v.videoWidth,960),h=Math.round(v.videoHeight*w/v.videoWidth);
+  cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
+  const raw=decodeCanvas(cv);
+  if(raw){stopCam();onCode(raw)}
+ },300);
 }
 function stopCam(){
  if(ui.cam){clearInterval(ui.cam);ui.cam=null}
- if(ui.reader){try{ui.reader.reset()}catch(e){} ui.reader=null}
  if(ui.stream){try{ui.stream.getTracks().forEach(t=>t.stop())}catch(e){} ui.stream=null}
  const v=$('#camv');if(v){v.srcObject=null;v.classList.add('hide')}
 }
 function decodePhoto(dataUrl){
  if(!window.ZXing)return;
  const im=new Image();
- im.onload=()=>{try{
-  const r=zxReader();
-  r.decodeFromImageElement(im).then(res=>{
-   const hit=matchCode(res.getText());
-   if(hit){draft.itemId=hit.id;render();toast('انقرأ من الصورة: '+hit.name)}
-   else toast('باركود غير مسجل في الصورة');
-   try{r.reset()}catch(e){}
-  }).catch(()=>{try{r.reset()}catch(e){}});
- }catch(e){}};
+ im.onload=()=>{
+  const cv=document.createElement('canvas');
+  const w=Math.min(im.width,1200),h=Math.round(im.height*w/im.width);
+  cv.width=w;cv.height=h;
+  cv.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,w,h);
+  const raw=decodeCanvas(cv);
+  if(raw)onCode(raw);
+ };
  im.src=dataUrl;
 }
 async function doUpdate(){
