@@ -106,6 +106,7 @@
     var m=url.match(/\/rest\/v1\/rpc\/([A-Za-z0-9_]+)/), action=m?m[1]:'';
     var body={}; try{ body=(init&&init.body)?JSON.parse(init.body):{}; }catch(e){}
     var key=action.replace(/^y_/,'').replace(/_([a-z])/g,function(_,c){return c.toUpperCase();});
+    (window.__CALLS=window.__CALLS||[]).push(action+' '+JSON.stringify(body).slice(0,120));
     var fn=R[action]||R[key]||R[ALIAS[action]];
     if(!fn){ if(window.console) console.info('[demo] no fake for action:',action); return Promise.resolve(ok(null)); }
     try{ return Promise.resolve(ok(fn(body))); }catch(e){ return Promise.resolve(ok(null)); }
