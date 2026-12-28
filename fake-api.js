@@ -80,7 +80,8 @@
     if(url.indexOf(ORIGIN)!==0) return orig?orig(input,init):Promise.reject(new Error('offline: demo build'));
     var m=url.match(/\/rest\/v1\/rpc\/([A-Za-z0-9_]+)/), action=m?m[1]:'';
     var body={}; try{ body=(init&&init.body)?JSON.parse(init.body):{}; }catch(e){}
-    var fn=R[action];
+    var key=action.replace(/^y_/,'').replace(/_([a-z])/g,function(_,c){return c.toUpperCase();});
+    var fn=R[action]||R[key];
     if(!fn){ if(window.console) console.info('[demo] no fake for action:',action); return Promise.resolve(ok(null)); }
     try{ return Promise.resolve(ok(fn(body))); }catch(e){ return Promise.resolve(ok(null)); }
   };
