@@ -1,5 +1,5 @@
 /* TaZa supervisor additions — sits on top of app.css */
-.sup .app{max-width:1120px}
+.app.sup{max-width:1120px}
 .dock button{font-size:12px;padding:11px 0}
 .dock button .bdg{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:999px;background:#b3261e;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;margin-inline-start:4px;vertical-align:middle}
 .dock button.on .bdg{background:#fff;color:var(--navy)}
