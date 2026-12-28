@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v1.4 · 29 Dec';
+const KEY='taza.v1', VER='v1.5 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -327,11 +327,72 @@ function onPhotos(e){
     const mx=900,sc=Math.min(1,mx/Math.max(img.width,img.height)),cv=document.createElement('canvas');
     cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    const du=cv.toDataURL('image/jpeg',.7);draft.photos.push(du);render();decodePhoto(du);
-  };img.src=rd.result};
+    const du=cv.toDataURL('image/jpeg',.7);draft.photos.push(du);render();
+    readBarcodeFromImage(img);
+  };
+  img.onerror=()=>toast('ما قدرت أفتح الصورة — جرّب صورة ثانية');
+  img.src=rd.result};
   rd.readAsDataURL(f);
  });
  e.target.value='';
+}
+function drawScaled(img,maxDim,rot){
+ const sc=Math.min(1,maxDim/Math.max(img.width,img.height));
+ const w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+ const turn=rot%180!==0;
+ const cv=document.createElement('canvas');
+ cv.width=turn?h:w;cv.height=turn?w:h;
+ const ctx=cv.getContext('2d',{willReadFrequently:true});
+ if(rot===90){ctx.translate(cv.width,0);ctx.rotate(Math.PI/2)}
+ else if(rot===180){ctx.translate(cv.width,cv.height);ctx.rotate(Math.PI)}
+ else if(rot===270){ctx.translate(0,cv.height);ctx.rotate(-Math.PI/2)}
+ ctx.imageSmoothingEnabled=true;
+ if('imageSmoothingQuality' in ctx)ctx.imageSmoothingQuality='high';
+ ctx.drawImage(img,0,0,w,h);
+ return cv;
+}
+function drawCrop(img,frac,maxDim){
+ const sw=Math.max(1,Math.round(img.width*frac)),sh=Math.max(1,Math.round(img.height*frac));
+ const sc=Math.min(1,maxDim/Math.max(sw,sh));
+ const cw=Math.max(1,Math.round(sw*sc)),ch=Math.max(1,Math.round(sh*sc));
+ const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+ cv.getContext('2d',{willReadFrequently:true}).drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,cw,ch);
+ return cv;
+}
+function decodeCanvas2(cv,global){
+ if(!window.ZXing)return null;
+ try{
+  const src=new ZXing.HTMLCanvasElementLuminanceSource(cv);
+  const bin=global?new ZXing.GlobalHistogramBinarizer(src):new ZXing.HybridBinarizer(src);
+  const reader=new ZXing.MultiFormatReader();
+  reader.setHints(zxHints());
+  const res=reader.decode(new ZXing.BinaryBitmap(bin));
+  return res&&res.getText?res.getText():null;
+ }catch(e){return null}
+}
+function readBarcodeFromImage(img){
+ const passes=[[2400,0],[2400,90],[2400,270],[1600,0],[1200,0],[2400,180]];
+ let hit=null,cv=null;
+ for(const p of passes){
+  cv=drawScaled(img,p[0],p[1]);
+  hit=decodeCanvas2(cv,false)||decodeCanvas2(cv,true);
+  cv.width=0;cv.height=0;
+  if(hit)break;
+ }
+ if(!hit){
+  cv=drawCrop(img,0.6,1600);
+  hit=decodeCanvas2(cv,false)||decodeCanvas2(cv,true);
+  cv.width=0;cv.height=0;
+ }
+ if(hit){onCode(hit);return}
+ toast('ما قدرت أقرأ الباركود من الصورة — جرّب صورة أقرب للباركود');
+}
+function decodePhoto(dataUrl){
+ if(!window.ZXing)return;
+ const im=new Image();
+ im.onload=()=>readBarcodeFromImage(im);
+ im.onerror=()=>toast('ما قدرت أفتح الصورة');
+ im.src=dataUrl;
 }
 function zxHints(){
  const h=new Map();
