@@ -71,3 +71,13 @@ html.pu .pu-more>summary::-webkit-details-marker{display:none}
 html.pu .pu-more>summary:after{content:"⌄";margin-inline-start:auto;font-size:16px;color:var(--pu-muted)}
 html.pu .pu-more[open]>summary:after{content:"⌃"}
 html.pu .pu-back{display:block;text-align:center;color:#2563c9;font-size:14px;font-weight:700;padding:14px;text-decoration:none}
+
+/* quantities: + above the number, − below (as pictured) */
+html.pu #fourQuantity .qbox{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+html.pu #fourQuantity .qbox .ql{order:0;text-align:center;font-size:13px;color:var(--pu-muted)}
+html.pu #fourQuantity .qbox .qbtns{display:contents}
+html.pu #fourQuantity .qbox button[data-d="1"]{order:1;width:100%;background:var(--pu-navy)!important;color:#fff!important;
+  min-height:44px;border-radius:12px;font-size:20px;font-weight:700;border:0}
+html.pu #fourQuantity .qbox input{order:2;text-align:center;font-size:22px;font-weight:800;border:0!important;background:transparent!important;min-height:36px}
+html.pu #fourQuantity .qbox button[data-d="-1"]{order:3;width:100%;background:#eef1f6!important;color:var(--pu-navy)!important;
+  min-height:44px;border-radius:12px;font-size:20px;font-weight:700;border:0}

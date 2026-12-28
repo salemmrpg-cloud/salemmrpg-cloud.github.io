@@ -7,6 +7,7 @@
   function loggedIn(){ try{ return !!(localStorage.getItem('exp.emp')||localStorage.getItem('exp.visit')); }catch(e){ return false; } }
   function promoName(){
     try{ var m=(document.body.innerText||'').match(/أهلاً\s+([^\n]+)/); if(m&&m[1]&&m[1].trim()){ localStorage.setItem('pu.name',m[1].trim()); return m[1].trim(); } }catch(e){}
+    var v=LS('visit')||{}; if(v&&v.promoter) return v.promoter;
     try{ var c=localStorage.getItem('pu.name'); if(c) return c; }catch(e){}
     var p=LS('empOk')||{}; return p.name||'مروج';
   }
@@ -116,6 +117,9 @@
     var inner=document.createElement('div'); inner.style.padding='0 14px 14px';
     found.forEach(function(e){ inner.appendChild(e); });
     if(steps) inner.appendChild(steps);
+    var presets=document.querySelector('.yxDatePresets'); if(presets) inner.appendChild(presets);
+    var lot=document.getElementById('fourLot'); if(lot) inner.appendChild(lot);
+    var notes=det.querySelector('.fourNotes'); if(notes) inner.appendChild(notes);
     box.appendChild(inner);
     var save=document.getElementById('fourSave');
     if(save&&save.parentNode) save.parentNode.insertBefore(box, save.nextSibling); else det.appendChild(box);
