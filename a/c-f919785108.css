@@ -1,0 +1,10 @@
+
+html.yxg main #yxEntrySaved[data-state=queued]{background:var(--yxg-watch-bg,#fff5df);border-color:var(--yxg-watch,#ca973d)}
+#yxQReceiptLink:not([hidden]){display:block;margin-inline-start:auto;margin-top:4px;min-height:44px;padding:3px 6px;border:0;color:var(--yxg-primary,#203e68);background:transparent;font:inherit;font-size:.84rem;text-decoration:underline}
+#queueBanner:has(.yxQOpen){padding:0;overflow:hidden}
+#queueBanner .yxQOpen{display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;padding:5px 12px;min-height:44px;border:0;background:transparent;white-space:nowrap;text-align:start;font:inherit;font-weight:750;color:inherit}
+#queueBanner .yxQViewHint{font-size:.82rem;color:#214976;text-decoration:underline}
+.yxQDrawer{max-height:min(76dvh,650px);overflow:auto}.yxQDrawerHead,.yxQDrawerActions,.yxQLine{display:flex;align-items:center;justify-content:space-between;gap:8px}.yxQDrawerHead{margin-bottom:8px}.yxQDrawerHead h3{margin:0}.yxQDrawer .btn{min-height:44px;padding:4px 9px;border:1px solid currentColor;font-size:.84rem}
+.yxQDrawerList{display:grid;gap:6px}.yxQReviewRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:start;font:inherit;color:inherit;min-height:52px;padding:7px 10px;border:1px solid var(--yxg-line,#c8d3e4);border-radius:9px;background:var(--yxg-surface,#f3f6fb)}
+.yxQReviewReason{grid-column:1/-1;font-size:.87rem}.yxQItemName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--yxg-muted,#435775);font-size:.78rem}.yxQItemDate{font-size:.73rem;white-space:nowrap}.yxQDetail p{margin:7px 0 1px}.yxQDetail small{overflow-wrap:anywhere}.yxQDrawerActions{margin-top:9px}
+

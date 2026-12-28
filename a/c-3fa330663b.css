@@ -1,0 +1,52 @@
+.prGlyph{display:none}
+@media(max-width:640px){
+ body:has(#v-prom:not(.hidden)){--pr-surface:#fff;--pr-soft:#f7fbff;--pr-border:#b7cada;--pr-label:#425570;--pr-title:#162844;--pr-accent:#0d684d;--pr-accent-bg:#e8f6ef;--pr-warn:#912c39;--pr-warn-bg:#fff0f1;--pr-control:#eaf0ff;--pr-focus:#175de2;background:#f1f6f8}
+ html.dark body:has(#v-prom:not(.hidden)){--pr-surface:#19263e;--pr-soft:#223454;--pr-border:#58718d;--pr-label:#c6d5e9;--pr-title:#f4f8ff;--pr-accent:#9be5cc;--pr-accent-bg:#143b36;--pr-warn:#ffb4ac;--pr-warn-bg:#412234;--pr-control:#1c3156;--pr-focus:#8bb4ff;background:#101929}
+ body:has(#v-prom:not(.hidden)) header{background:var(--pr-surface);color:var(--pr-title);border-bottom:1px solid var(--pr-border)}
+ body:has(#v-prom:not(.hidden)) header :is(.tab,.thb,#subNav button){color:var(--pr-title);background:var(--pr-soft);border-color:var(--pr-border)}
+ body:has(#v-prom:not(.hidden)) header :is(.tab.on,#subNav button.on){color:var(--pr-accent);background:var(--pr-accent-bg);border-color:var(--pr-accent)}
+ body:has(#v-prom:not(.hidden)) header .yname{color:var(--pr-title)}
+ body:has(#v-prom:not(.hidden)) header .yname span{color:var(--pr-accent)!important}
+ body:has(#v-prom:not(.hidden)) header :is(#menuBtn,#msgBtn,#refreshBtn) svg{stroke:var(--pr-title)}
+ body:has(#v-prom:not(.hidden)) #subNav{background:var(--pr-soft);border:1px solid var(--pr-border)}
+ body:has(#v-prom:not(.hidden)) #subNav button{color:var(--pr-title);background:transparent;border:1px solid transparent}
+ body:has(#v-prom:not(.hidden)) #subNav button.on{color:var(--pr-accent);background:var(--pr-accent-bg);border-color:var(--pr-accent)}
+ body:has(#v-prom:not(.hidden)) #subNav button .prOldGlyph{display:none}
+ body:has(#v-prom:not(.hidden)) #subNav button:is([data-s="prom"],[data-s="act"])::before,#v-prom #prAddToggle::before{content:"";display:inline-block;background:currentColor;width:1em;height:1em;vertical-align:-.16em;margin-inline-end:.4em;mask-repeat:no-repeat;mask-position:center;mask-size:contain}
+ body:has(#v-prom:not(.hidden)) #subNav button[data-s="prom"]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 6h12M8 12h12M8 18h12M4 6h.2M4 12h.2M4 18h.2'/%3E%3C/svg%3E")}
+ body:has(#v-prom:not(.hidden)) #subNav button[data-s="act"]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 5v15h16M8 15v-4m5 4V8m5 7v-6'/%3E%3C/svg%3E")}
+ #v-prom #prAddToggle::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14m-7-7v14'/%3E%3C/svg%3E")}
+ #v-prom .prGlyph{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;background:var(--pr-accent-bg);border-radius:8px;flex:0 0 auto;color:var(--pr-accent)}
+ #v-prom .prGlyph svg{width:16px;height:16px}
+ #v-prom :is(button,input,select):focus-visible{outline:2px solid var(--pr-focus);outline-offset:2px}
+ #v-prom>.card{padding:12px;border-radius:16px;background:var(--pr-surface);border-color:var(--pr-border);color:var(--pr-title)}
+ #v-prom #prCount{display:inline-block;margin-inline-start:4px;padding:2px 8px;background:var(--pr-soft);border-radius:999px;color:var(--pr-label);font-size:.75em}
+ #v-prom :is(#prSearch,#prFSup,#prFCity,#prReload,#prAddToggle){min-height:44px;font-size:15px}
+ #v-prom #prSearch::placeholder{color:var(--pr-label);opacity:1}
+ #v-prom :is(#prFSup,#prFCity){padding-inline:8px;white-space:nowrap;text-overflow:ellipsis}
+ #v-prom #prList{display:grid;gap:12px;margin-top:12px!important}
+ #v-prom #prList>.prCard{display:flex;align-items:flex-start;gap:9px;background:var(--pr-surface);border:1px solid var(--pr-border);border-radius:16px;padding:12px;opacity:1!important;box-shadow:0 2px 5px rgba(16,46,75,.06)}
+ #v-prom #prList>.prCard[data-off="1"]{border-inline-start:3px solid var(--pr-warn)}
+ #v-prom .prCard>.prChk{margin-top:7px!important}
+ #v-prom .prHead{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;direction:inherit}
+ #v-prom .prNameGroup{display:flex;align-items:center;min-width:0;gap:7px}
+ #v-prom .prHead .prName{margin-inline-end:0;white-space:normal;font-size:17px;color:var(--pr-title);overflow-wrap:anywhere}
+ #v-prom .prState{margin-inline-start:auto;color:var(--pr-warn);background:var(--pr-warn-bg);border:0;padding:4px 8px;font-size:12px}
+ #v-prom #prList .prIdentity{color:var(--pr-label);margin-block:5px 8px;font-size:13px}
+ #v-prom .prActivity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--pr-soft);border-radius:10px;padding:8px}
+ #v-prom .prActivity .m{margin:0;min-width:0;color:var(--pr-label);font-size:12px;line-height:1.45}
+ #v-prom .prActivity b{display:block;color:var(--pr-title);font-size:12px;overflow-wrap:anywhere;text-align:start;margin-top:3px}
+ #v-prom .prMarkets{gap:6px;margin-block:9px!important;color:var(--pr-label)}
+ #v-prom .prMarkets .chip{max-width:100%;border-radius:10px;background:var(--pr-soft);color:var(--pr-title);border-color:var(--pr-border);white-space:normal;overflow-wrap:anywhere;font-size:12px}
+ #v-prom .prMarkets :is(.prCv,.prMkX){min-height:38px;min-width:36px}
+ #v-prom .prMarkets .prCv{color:var(--pr-accent)!important;border-color:var(--pr-border)!important}
+ #v-prom .prActions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;padding-top:8px;border-top:1px solid var(--pr-border)}
+ #v-prom .prActions :is(button,.prCodeLine){min-width:0;min-height:44px;border-radius:9px;white-space:normal;font-size:13px;line-height:1.3}
+ #v-prom .prCodeLine{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--pr-soft);color:var(--pr-label)}
+ #v-prom .prActions .prNew{background:var(--pr-control);color:var(--pr-title)}
+ #v-prom .prShow{background:var(--pr-accent-bg);color:var(--pr-accent)}
+ #v-prom .prActions .prSt{background:var(--pr-warn-bg);color:var(--pr-warn)!important}
+ #v-prom .prCard[data-off="1"] .prActions .prSt{background:var(--pr-accent-bg);color:var(--pr-accent)!important}
+ #v-prom .prActions .prDel{grid-column:1/-1}
+ #v-prom .prCard :is(.prSup,.prRen,.prRenOk,.prRenNo){min-height:40px}
+}

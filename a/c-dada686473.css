@@ -1,0 +1,27 @@
+
+#loginCard{max-width:416px;margin:19px auto 12px;padding:23px 22px 17px;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 34px #1f2f4f16;line-height:1.6}
+#loginCard .yxULBrand{text-align:center;margin:0 0 15px;color:var(--ink)}
+.yxULBrand img{display:block;margin:0 auto 7px;border-radius:14px;border:1px solid var(--line)}
+.yxULBrand b{display:block;font:800 31px/1.18 Inter,Arial,sans-serif;letter-spacing:-.9px}.yxULBrand em{font-style:normal;color:var(--green)}
+#loginCard p{margin:0}.yxULBrand p,.yxULHead p,.yxULFoot{color:var(--muted);font-size:13px}
+#loginCard .yxULHead{padding-top:13px;border-top:1px solid var(--line);margin-bottom:13px}#loginCard h2{margin:0;font-size:22px}
+#yxULForm label:not(.yxULRemember){display:block;font-size:14px;font-weight:800;margin:0 0 4px;color:var(--ink)}
+#yxULForm>input,#yxULForm .yxULSecret input{box-sizing:border-box;width:100%;margin:0;min-height:49px;border:1px solid var(--bd1);border-radius:12px;background:var(--card2);font:600 15px/1.4 Cairo,sans-serif;text-align:start;padding:10px 12px}
+#yxULForm #emp{margin-bottom:13px}#yxULForm input:focus-visible,#yxULForm button:focus-visible,.yxULAlt:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#yxULForm input[aria-invalid=true]{border-color:var(--red)}.yxULSecret{position:relative}#yxULForm .yxULSecret input{padding-inline-end:48px}
+.yxULEye{position:absolute;inset-inline-end:2px;top:2px;width:44px;height:44px;display:grid;place-items:center;color:var(--muted);background:transparent;border:0;border-radius:8px;cursor:pointer}
+#yxULForm .yxULRemember{display:flex;align-items:center;gap:9px;min-height:44px;margin:5px 0 4px;font-size:14px;color:var(--ink)}
+#yxULForm .yxULRemember input{width:19px;height:19px;margin:0;accent-color:var(--green);flex:none}
+#yxULForm #loginBtn{width:100%;min-height:50px;border-radius:12px;background:var(--navy);color:white}#loginCard .yxULError:not([hidden]){padding:8px 10px;margin:0 0 9px;color:var(--red);background:var(--redbg);border-radius:8px;font-size:13px;font-weight:700}
+@media(max-width:360px){#loginCard{margin-top:10px;padding:18px 14px 12px}}
+#loginCard{--yxGlass:#ffffffc9;--yxHighlight:#fff;--yxTint:#e2f3ed;--yxBlue:#e5ecfa;background:radial-gradient(ellipse at 97% 1%,var(--yxTint),transparent 57%),radial-gradient(ellipse at 2% 22%,var(--yxBlue),transparent 53%),var(--yxGlass);background-clip:padding-box;backdrop-filter:blur(10px);box-shadow:0 13px 36px #1f2f4f17,inset 0 1px var(--yxHighlight)}
+html.dark #loginCard,[data-theme=dark] #loginCard{--yxGlass:#172131e8;--yxHighlight:#ffffff13;--yxTint:#193a36;--yxBlue:#263758}
+#yxULForm>input,#yxULForm .yxULSecret input,.yxULMoreForm input{background:color-mix(in srgb,var(--card) 72%,transparent);color:var(--ink);box-shadow:inset 0 1px var(--yxHighlight)}
+#loginCard .yxULFoot{border-top:1px solid var(--line);padding-top:10px;margin:12px 0 8px;text-align:center}
+.yxULPanel{border:1px solid var(--line);border-radius:11px;margin-top:6px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.yxULPanel summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:7px;padding:5px 12px;min-height:44px;cursor:pointer;font-size:13px;font-weight:800;color:var(--ink)}
+.yxULPanel summary::-webkit-details-marker{display:none}.yxULPanel summary::after{content:'';width:7px;height:7px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 3px}.yxULPanel[open] summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.yxULPanel summary:focus-visible,.yxULMoreForm input:focus-visible,.yxULMoreForm button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.yxULMoreForm{padding:2px 12px 12px}.yxULMoreForm label{display:block;font-size:13px;font-weight:800;margin:6px 0 4px;color:var(--ink)}.yxULMoreForm input{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 9px;padding:8px 10px;border:1px solid var(--bd1);border-radius:9px;font:inherit}.yxULMoreForm button{margin:3px 0 0;width:100%;min-height:44px;background:var(--navy);color:white;border-radius:9px}
+#yxULForm input[aria-invalid=true]:focus-visible{outline-color:var(--red)}
+

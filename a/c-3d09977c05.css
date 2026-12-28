@@ -1,0 +1,57 @@
+
+/* Presentation only. This selector vanishes as soon as the existing login view is hidden. */
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)){
+ --lg-bg:#e6eff5;--lg-mint:#d2f2e6;--lg-blue:#cbdcff;--lg-sky:#f5fcff;--lg-ink:#152a45;--lg-muted:#394f68;--lg-line:#7490a9;--lg-trim:#a6bccc;--lg-pane:#f9fcffbd;--lg-surface:#f8fcffeb;--lg-primary:#1c4d76;--lg-primary-end:#155e59;--lg-btn-text:#fff;--lg-accent:#0b664e;--lg-focus:#175de2;--lg-error:#901c31;--lg-error-bg:#ffeeef;--lg-glint:#ffffffed;
+ background:radial-gradient(ellipse at 96% 14%,var(--lg-mint),transparent 54%),radial-gradient(ellipse at 0% 58%,var(--lg-blue),transparent 50%),radial-gradient(ellipse at 58% 96%,var(--lg-sky),transparent 61%),linear-gradient(141deg,var(--lg-sky),var(--lg-bg));
+ color:var(--lg-ink);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color-scheme:light;
+}
+html.dark body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)){
+ --lg-bg:#0c1528;--lg-mint:#123e3e;--lg-blue:#1b2d52;--lg-sky:#172844;--lg-ink:#f4f9ff;--lg-muted:#c5d6ec;--lg-line:#7793ae;--lg-trim:#57728d;--lg-pane:#182642cf;--lg-surface:#172744f2;--lg-primary:#c3dbff;--lg-primary-end:#a6e6d2;--lg-btn-text:#132b47;--lg-accent:#a6e6d2;--lg-focus:#9ac2ff;--lg-error:#ffd0d8;--lg-error-bg:#542b3c;--lg-glint:#92bbf43d;color-scheme:dark;
+}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header{background:var(--lg-pane);color:var(--lg-ink);border-bottom:1px solid var(--lg-trim);box-shadow:inset 0 1px var(--lg-glint);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header .yname{color:var(--lg-ink)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header .yname span{color:var(--lg-accent)!important}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header .ysub{color:var(--lg-muted);opacity:1}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header :is(.thb,.langb,.tab){background:var(--lg-pane);border-color:var(--lg-trim);color:var(--lg-ink)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header :is(.thb,.langb){min-height:44px;min-width:34px}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header #refreshBtn svg{stroke:currentColor}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header .tab.on{border-color:var(--lg-accent);color:var(--lg-accent);font-weight:850}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>main{width:100%;box-sizing:border-box;flex:1 0 auto;padding:clamp(9px,2.8vw,24px) clamp(14px,4.4vw,22px) 12px}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) .yfoot{width:100%;box-sizing:border-box;background:transparent;border-color:var(--lg-trim);opacity:1;margin-top:4px;padding-top:14px;padding-bottom:23px}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) .yfoot :is(.yfname,.yftag,.yfcp,.yfver){color:var(--lg-muted)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) .yfoot .yfy{color:var(--lg-accent)}
+#v-setup:not(.hidden) #loginCard:not(.hidden){color:var(--lg-ink);max-width:434px;margin:0 auto;padding:clamp(8px,2.5vw,19px) clamp(3px,2vw,13px) 13px;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#v-setup #loginCard .yxULBrand{color:var(--lg-ink);margin:0 0 12px}
+#v-setup #loginCard .yxULBrand img{width:56px;height:56px;border:1px solid var(--lg-trim);box-shadow:0 5px 20px #0e437326;background:var(--lg-pane)}
+#v-setup #loginCard .yxULBrand em{color:var(--lg-accent)}
+#v-setup #loginCard :is(.yxULBrand p,.yxULHead p,.yxULFoot){color:var(--lg-muted)}
+#v-setup #loginCard .yxULHead{padding-top:12px;border-color:var(--lg-trim);margin-bottom:10px}
+#v-setup #loginCard .yxULFoot{border-color:var(--lg-trim)}
+#v-setup #loginCard h2,#v-setup #loginCard label{color:var(--lg-ink)}
+#v-setup #loginCard :is(#emp,#empCode,.yxULMoreForm input){background:var(--lg-surface);color:var(--lg-ink);border:1px solid var(--lg-line);border-radius:13px;box-shadow:inset 0 1px var(--lg-glint);padding-block:10px;min-height:49px}
+#v-setup #loginCard input::placeholder{color:var(--lg-muted);opacity:1}
+#v-setup #loginCard #yxULEye{color:var(--lg-muted)}
+#v-setup #loginCard #yxULKeep{accent-color:var(--lg-accent)}
+#v-setup #loginCard :is(#loginBtn,#yxULOtpGo){background:linear-gradient(105deg,var(--lg-primary),var(--lg-primary-end));color:var(--lg-btn-text);border:1px solid var(--lg-trim);box-shadow:inset 0 1px var(--lg-glint);border-radius:13px}
+#v-setup #loginCard .yxULPanel{background:var(--lg-pane);border-color:var(--lg-line);border-radius:13px}
+#v-setup #loginCard .yxULPanel summary{color:var(--lg-ink)}
+#v-setup #loginCard .yxULPanel summary::after{border-color:var(--lg-muted)}
+#v-setup #loginCard .yxULError:not([hidden]){color:var(--lg-error);background:var(--lg-error-bg);border:1px solid var(--lg-error)}
+#v-setup #loginCard input[aria-invalid=true]{border-color:var(--lg-error)}
+#v-setup #loginCard :is(input,button,summary):focus-visible,body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header button:focus-visible{outline:3px solid var(--lg-focus);outline-offset:1px}
+@media(max-width:345px){body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header .ysub{display:none}body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header .yname{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#v-setup #loginCard *,body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header *{transition:none!important}}
+html:not(.dark) body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header #themeBtn svg path{fill:currentColor}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier{background:var(--lg-pane);color:var(--lg-ink);border-color:var(--lg-line);box-shadow:inset 0 1px var(--lg-glint);min-width:0}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier .ts{color:var(--lg-muted)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier.r b{color:var(--lg-error)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier.o b{color:#844900}
+html.dark body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier.o b{color:#ffca8e}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier.g b{color:var(--lg-accent)}
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert .tier:focus-visible{outline:3px solid var(--lg-focus);outline-offset:1px}
+/* Leave verification reachable by a text disclosure, separate from the supervisor help. */
+#v-setup #loginCard #yxULHelp{margin-bottom:0}
+#v-setup #loginCard #yxULOtp{background:none;border:0;margin-top:0}
+#v-setup #loginCard #yxULOtpTitle{display:flex;width:fit-content;min-height:44px;max-width:100%;margin-inline:auto;padding:0 9px;color:var(--lg-accent);font-weight:650;text-decoration:underline;text-underline-offset:.18em;border-radius:6px}
+#v-setup #loginCard #yxULOtpTitle::after{display:none}
+#v-setup #loginCard #yxULOtp[open] .yxULMoreForm{margin-top:2px;padding:10px 0 0;border-top:1px solid var(--lg-trim)}

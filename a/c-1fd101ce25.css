@@ -1,0 +1,28 @@
+
+html.yxmsg #tabSpec,html.yxadmin #tabFollow{display:none!important}
+#logNav{margin-top:6px;margin-inline:8px}
+#sdFollow{white-space:normal;line-height:1.2}
+html.yxadmin #msgBtn{min-width:30px;padding-inline:5px}
+@media(max-width:430px){html.yxadmin nav.tabs>.tab{padding-inline:4px;font-size:12px}}
+html.yxadmin #menuBtn{min-width:32px;padding-inline:5px}
+@media(max-width:430px){html.yxadmin header>div:first-child{gap:3px!important}html.yxadmin header .thb{padding-inline:5px}html.yxadmin header .langb{min-width:28px;padding-inline:5px}html.yxadmin header .ybrand{gap:5px}html.yxadmin header .yname{font-size:14px}html.yxadmin header .ytxt{overflow:visible}html.yxadmin header .yico{width:32px;height:32px}}
+@media(max-width:375px){html.yxadmin header>div:first-child{flex-wrap:wrap}html.yxadmin header .ybrand{flex:1 0 100%!important}}
+html.supd #tabAcc,html.supd #tabMsgs,html.yxdmenu #themeBtn,html.yxdmenu #langBtn,html.yxdmenu #hdrBell,html.yxdmenu #sdLogout,html.yxdmenu header #vaWrap{display:none!important}
+#menuBtn{order:10}
+html[dir="ltr"] #menuBtn{order:-10}
+#menuBtn,#msgBtn{min-width:38px;min-height:34px}
+#drawerItems svg{width:19px;height:19px;flex:none}
+#msgBtn.on{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}
+#drawerOv{position:fixed;inset:0;background:rgba(0,0,0,.05);z-index:998}
+#drawer{position:fixed;left:12px;top:76px;width:min(280px,80vw);background:#30343e;color:#fff;z-index:999;border-radius:20px;box-shadow:0 14px 36px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);display:flex;flex-direction:column;transform:translateX(-115%);transition:transform .18s ease;overflow:hidden}
+#drawer.open{transform:none}
+#drawerHd{display:none}
+#drawerItems{display:flex;flex-direction:column;padding:6px;overflow:auto}
+#drawerItems button{display:flex;align-items:center;gap:10px;padding:14px 14px;border:0;background:none;font:inherit;font-size:15.5px;color:#fff;text-align:start;cursor:pointer}
+#drawerItems button:hover{background:rgba(255,255,255,.1)}
+#drawerItems>*+*{border-top:1px solid rgba(255,255,255,.16)}
+#drawerItems button+button{border-top:1px solid rgba(255,255,255,.16)}
+#drawerItems .drawerVaRow{position:relative;display:flex;align-items:center;gap:10px;padding:14px;color:#fff;font:inherit;font-size:15.5px}
+#drawerVaSel{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer}
+#drawerItems .drawerVaRow+button{border-top:1px solid rgba(255,255,255,.16)}
+#drawerItems .drawerVaRow:focus-within{outline:2px solid #fff;outline-offset:-3px}

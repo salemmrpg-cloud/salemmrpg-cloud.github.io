@@ -1,0 +1,16 @@
+
+#v-prom .prExtraActions .prMenuBox{margin-top:12px;border:0;border-top:1px solid var(--pr-border);border-radius:0;background:none;padding:10px 0 0;gap:10px}
+#v-prom .prDangerTitle,#v-prom .prSupField>span{color:var(--pr-label);font-size:12px;font-weight:750}
+#v-prom .prSupField{display:grid;gap:4px;margin-block:8px 4px;text-align:start}
+#v-prom .prSupField .prSup{min-height:44px;width:100%;min-width:0;font-size:13px}
+#v-prom .prMenuBox :is(.prSt,.prDel){width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:7px 9px!important;border:1px solid currentColor;border-radius:10px;font-size:13px;font-weight:800}
+#v-prom .prMenuBox .prSt{color:var(--yx2-caution,#9a4d0d)!important;background:var(--yx2-cautionbg,#fff1dc)}
+#v-prom .prMenuBox .prDel{color:var(--yw-danger)!important;background:var(--yw-problem)}
+#v-prom .yw-summary{flex-wrap:wrap}#v-prom .yw-summary small{font-size:12px}#v-prom .yw-summary span>small{color:var(--pr-label)}
+#v-prom .yw-primary-summary{border:1px solid currentColor;border-radius:999px;padding:2px 7px;font-weight:800}
+.prDestructive input{box-sizing:border-box}.prDestructive footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prDestructive footer button{box-sizing:border-box;width:100%;margin:0;min-height:44px;font-weight:800;border-radius:10px;padding:6px}
+.prDestructive footer .btn{background:var(--yx2-control);color:var(--yx2-title);border:1px solid var(--yx2-line)}
+.prDestructive footer .del{background:var(--yw-problem);color:var(--yw-danger);border:1px solid currentColor}
+#msgBtnN{position:absolute;top:-3px;inset-inline-start:-3px;padding:1px 5px;font-size:11px;line-height:1.3;min-width:15px;border-radius:999px;color:white;background:#b42334;border:1px solid var(--yx2-surface,#fff);pointer-events:none}
+#msgBtnN.yx-msg-dot{width:9px;min-width:9px;height:9px;padding:0;top:2px;inset-inline-start:2px}

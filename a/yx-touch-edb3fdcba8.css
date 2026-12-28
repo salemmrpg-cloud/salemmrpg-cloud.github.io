@@ -1,0 +1,12 @@
+/* Confirms a press, never the result of the action. No movement or animation. */
+html body [data-yx-touch-feedback="pressed"] {
+  filter: brightness(.82) !important;
+  box-shadow: inset 0 0 0 2px #1463b8, inset 0 0 0 4px #f5faff !important;
+}
+html.dark body [data-yx-touch-feedback="pressed"] {
+  filter: brightness(1.18) !important;
+  box-shadow: inset 0 0 0 2px #92ccff, inset 0 0 0 4px #101a2d !important;
+}
+@media (forced-colors: active) {
+  html body [data-yx-touch-feedback="pressed"] { outline: 2px solid Highlight !important; outline-offset: -4px; }
+}

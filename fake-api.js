@@ -1,0 +1,88 @@
+/* YCheck X demo copy — in-browser fake backend.
+   No network, no Supabase, no real data. Demo data comes from fake-data.js
+   (an anonymised sample: invented store/promoter/supervisor names). */
+(function(){
+  'use strict';
+  var ORIGIN='https://demo.ycheck.local';
+  var D=window.__YX_DEMO||{items:[],entries:[],markets:[],proms:[],sups:[]};
+  window.__YX_FAKE_ORIGIN=ORIGIN;
+
+  function ok(b){ return new Response(JSON.stringify(b),{status:200,headers:{'Content-Type':'application/json'}}); }
+  function todayISO(){ var d=new Date(); return d.toISOString().slice(0,10); }
+  function dayDiff(a){ var t=new Date(a+'T00:00:00'); if(isNaN(t)) return null; return Math.round((t-new Date(todayISO()+'T00:00:00'))/864e5); }
+
+  /* entries as the supervisor table expects */
+  function entryRows(){
+    return D.entries.map(function(e){
+      var d=dayDiff(e.exp);
+      return {
+        time:e.t, market:e.m, city:e.c, sku:e.sku, desc:(itemOf(e.sku)||{}).desc||e.sku,
+        ar:(itemOf(e.sku)||{}).ar||'', cat:(itemOf(e.sku)||{}).cat||'أصناف',
+        exp:e.exp, left:(d==null?'':d), ctn:e.ctn, ou:e.pkt, pcs:e.pcs,
+        prom:e.prom, sup:e.sup, status:(d!=null&&d<90)?'قريب':'سليم'
+      };
+    });
+  }
+  var ITEMIX={}; D.items.forEach(function(a){ ITEMIX[String(a[1])]=a; });
+  function itemOf(sku){ var a=ITEMIX[String(sku)]; return a?{cat:a[0],sku:a[1],desc:a[2],ar:a[6]}:null; }
+
+  /* promoters with today's counts, derived from the sample */
+  function promActivity(){
+    var per={};
+    D.entries.forEach(function(e){
+      var k=e.prom+'|'+e.sup;
+      if(!per[k]) per[k]={name:e.prom,sup:e.sup,market:e.m,city:e.c,today:0,total:0};
+      per[k].total++; if(e.t.slice(0,10)===todayISO()) per[k].today++;
+    });
+    var list=Object.keys(per).map(function(k){ return per[k]; });
+    if(!list.length) list=[{name:'مروج أ',sup:'مشرف ١',market:'سوق ١',city:'مكة',today:0,total:0}];
+    /* make sure the demo shows a mix of zero / low / on-target */
+    list.forEach(function(p,i){ if(i%3===0) p.today=0; else if(i%3===1) p.today=3; else p.today=12; });
+    return {date:todayISO(), proms:list};
+  }
+
+  var R={
+    getBoot:function(){
+      return {
+        items:D.items.map(function(a){ return [a[0],a[1],a[2],a[3],a[4],a[5],a[6]]; }),
+        batches:{}, markets:D.markets, extra:[], regionName:'تجريبي (بيانات وهمية)'
+      };
+    },
+    checkSup:function(){ return {name:'مشرف تجريبي', region:'all'}; },
+    checkAccess:function(){ return {ok:true, role:'s', name:'مشرف تجريبي', region:'all'}; },
+    checkEmp:function(){ return {ok:true, role:'p', name:'مروج أ'}; },
+    myPerms:function(){ return {msg:true, req:true, activity:true, stores:true}; },
+    promActivity:promActivity,
+    getSupEntries:entryRows,
+    getMyEntries:function(){ return entryRows().slice(0,24); },
+    listPromoters:function(){ return promActivity().proms; },
+    listSups:function(){ return [{name:'مشرف تجريبي', city:'مكة', region:'all'}]; },
+    listNewItems:function(){ return D.items.filter(function(a){ return String(a[1]).indexOf('NEW-')===0; }).map(function(a){ return {sku:a[1],desc:a[2],ar:a[6],cat:a[0]}; }); },
+    getMarketStock:function(){ return D.items.map(function(a){ return {sku:a[1],desc:a[2],ar:a[6],cat:a[0],qty:12}; }); },
+    getPhotos:function(){ return []; },
+    weekly:function(){ return {}; },
+    msgInbox:function(){ return [{id:'m1',from:'مشرف تجريبي',to:'مروج أ',text:'رسالة تجريبية داخل النسخة التجريبية.',time:todayISO()+' 09:00',read:false,kind:'msg'}]; },
+    msgTargets:function(){ return {role:'s', proms:promActivity().proms.map(function(p){ return {who:p.name}; }), sups:[], markets:[]}; },
+    msgUnread:function(){ return {n:1}; },
+    msgSend:function(b){ var n=(b&&b.ids&&b.ids.length)||0; return {sent:n, demo:true}; },
+    msgRead:function(){ return {ok:true}; },
+    followUp:function(){ return []; },
+    fuList:function(){ return []; },
+    changeLog:function(){ return []; },
+    adminWatch:function(){ return {rows:[]}; },
+    listReqs:function(){ return []; },
+    listMarketReqs:function(){ return []; }
+  };
+
+  var orig=window.fetch?window.fetch.bind(window):null;
+  window.fetch=function(input,init){
+    var url=(typeof input==='string')?input:(input&&input.url)||'';
+    if(url.indexOf(ORIGIN)!==0) return orig?orig(input,init):Promise.reject(new Error('offline: demo build'));
+    var m=url.match(/\/rest\/v1\/rpc\/([A-Za-z0-9_]+)/), action=m?m[1]:'';
+    var body={}; try{ body=(init&&init.body)?JSON.parse(init.body):{}; }catch(e){}
+    var fn=R[action];
+    if(!fn){ if(window.console) console.info('[demo] no fake for action:',action); return Promise.resolve(ok(null)); }
+    try{ return Promise.resolve(ok(fn(body))); }catch(e){ return Promise.resolve(ok(null)); }
+  };
+  if(window.console) console.info('[demo] fake backend active — no network, no Supabase');
+})();

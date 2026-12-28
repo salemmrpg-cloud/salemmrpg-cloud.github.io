@@ -1,0 +1,17 @@
+
+#v-prom .prMarkets{margin-block:8px;width:100%;min-width:0;text-align:start}
+#v-prom .yw-heading{display:flex;justify-content:space-between;align-items:center;gap:7px;font-weight:800;padding:3px 0;font-size:14px}
+#v-prom .yw-heading label{display:block;min-width:0;font-size:13px}
+#v-prom .yw-rows{list-style:none;margin:0;padding:0;overflow:hidden;border:1px solid var(--pr-border,var(--line));border-radius:9px}
+#v-prom .yw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 8px;min-height:37px}
+#v-prom .yw-row+.yw-row,#v-prom .yw-actions-row+.yw-actions-row{border-top:1px solid var(--pr-border,var(--line))}
+#v-prom :is(.yw-row,.yw-actions-row) b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0;font-size:13px}
+#v-prom .yw-row span{font-size:11px;font-weight:800;white-space:nowrap}
+#v-prom .yw-manage{margin-top:4px;text-align:end} #v-prom .yw-manage summary{display:inline-flex;align-items:center;min-height:44px;font-size:12px;font-weight:800;color:var(--yw-own);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+#v-prom .yw-manage summary::-webkit-details-marker{display:none} #v-prom .yw-manage summary:focus-visible{outline:2px solid var(--yw-own);outline-offset:2px}
+#v-prom .yw-actions-row{padding:5px 7px;text-align:start} #v-prom .yw-actions-row>div{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+#v-prom .yw-actions-row .prMkX{color:var(--yw-danger);border:1px solid var(--pr-border,var(--line))}
+#yxmRows .yxm-row:has(.yxm-state[data-status=none]){border-color:var(--yw-danger);background:var(--yw-problem)}
+#yxmRows .yxm-market-copy{min-width:0;flex:1} #yxmRows .yxm-rowhead{align-items:center} #yxmRows .yxm-roles{display:grid;gap:3px;margin-top:4px}
+#yxmRows .yxm-role{display:flex;align-items:baseline;gap:4px;min-width:0;font-size:.8rem} #yxmRows .yxm-role strong{white-space:nowrap;flex:none}
+#yxmRows .yxm-none-status[data-status=none]{background:transparent;border:0;padding:0;font-size:.8rem;font-weight:800;color:var(--yw-danger);margin:1px 0;text-align:start} #yxmRows .yxm-btn{min-height:44px}

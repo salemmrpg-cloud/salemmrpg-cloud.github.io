@@ -1,0 +1,60 @@
+
+html.yxg{--yx2-canvas:#f1f6f8;--yx2-surface:#fff;--yx2-panel:#f7fbff;--yx2-line:#b7cada;--yx2-title:#162844;--yx2-muted:#425570;--yx2-link:#1d416f;--yx2-selected:#0d684d;--yx2-selectedbg:#e8f6ef;--yx2-control:#eaf0ff;--yx2-risk:#912c39;--yx2-riskbg:#fff0f1;--yx2-caution:#754200;--yx2-cautionbg:#fff4dc;--yx2-focus:#175de2;--yx2-card-r:16px;--yx2-control-r:10px;--yx2-shadow:0 2px 5px rgba(16,46,75,.06)}
+html.yxg.dark{--yx2-canvas:#101929;--yx2-surface:#19263e;--yx2-panel:#223454;--yx2-line:#58718d;--yx2-title:#f4f8ff;--yx2-muted:#c6d5e9;--yx2-link:#daebff;--yx2-selected:#9be5cc;--yx2-selectedbg:#143b36;--yx2-control:#1c3156;--yx2-risk:#ffb4ac;--yx2-riskbg:#412234;--yx2-caution:#ffc98b;--yx2-cautionbg:#41331f;--yx2-focus:#8bb4ff;--yx2-shadow:none}
+.yxg body{background:var(--yx2-canvas);color:var(--yx2-title)}
+.yxg body:has(#marketCard:not(.hidden)) header,.yxg body:has(.p1-on) header,.yxg body:has(#sdLogout:not(.hidden)) header{background:var(--yx2-surface);color:var(--yx2-title);border-bottom:1px solid var(--yx2-line)}
+.yxg body:has(#marketCard:not(.hidden)) header .yname,.yxg body:has(#sdLogout:not(.hidden)) header .yname{color:var(--yx2-title)}
+.yxg body:has(#marketCard:not(.hidden)) header .yname span,.yxg body:has(#sdLogout:not(.hidden)) header .yname span{color:var(--yx2-selected)!important}
+.yxg body:has(#marketCard:not(.hidden)) header :is(.tab,.thb),.yxg body:has(#sdLogout:not(.hidden)) header :is(.tab,.thb){background:var(--yx2-panel);color:var(--yx2-title);border-color:var(--yx2-line)}
+.yxg body:has(#marketCard:not(.hidden)) header .tab.on,.yxg body:has(#sdLogout:not(.hidden)) header .tab.on{color:var(--yx2-selected);background:var(--yx2-selectedbg);border-color:var(--yx2-selected)}
+.yxg body:has(#marketCard:not(.hidden)) header :is(#refreshBtn,#empOut) svg,.yxg body:has(#sdLogout:not(.hidden)) header :is(#menuBtn,#msgBtn,#refreshBtn,#sdLogout) svg{stroke:var(--yx2-title)}
+.yxg :is(#subNav,#logNav):not(.hidden){background:var(--yx2-panel);border-color:var(--yx2-line);border-radius:var(--yx2-control-r)}
+.yxg :is(#subNav,#logNav) button{color:var(--yx2-title);border-radius:var(--yx2-control-r)}
+.yxg :is(#subNav,#logNav) button.on{color:var(--yx2-selected);background:var(--yx2-selectedbg);border-color:var(--yx2-selected)}
+.yxg main :is(section[id^="v-"]>.card:not(#loginCard):not(#p1Home):not(#repSt),#v-admin>.item){background:var(--yx2-surface);border-color:var(--yx2-line);border-radius:var(--yx2-card-r);box-shadow:var(--yx2-shadow)}
+.yxg main :is(.list>.item,.list>.cv-market,#yxStoresList>.cv-market,.cv-market,.fu-market,.log-row,.admw-row){border-radius:var(--yx2-control-r);border-color:var(--yx2-line)}
+.yxg main :is(h2,h3):not(#p1Home *):not(#loginCard *){color:var(--yx2-title)}
+.yxg main .yx2-heading-icon{display:inline-flex;vertical-align:-.32em;width:1.75em;height:1.75em;margin-inline-end:.38em;border-radius:.55em;align-items:center;justify-content:center;color:var(--yx2-selected);background:var(--yx2-selectedbg)}
+.yxg main .yx2-heading-icon svg{width:1em;height:1em}
+.yxg main :is(button,input,select,textarea):focus-visible{outline:2px solid var(--yx2-focus);outline-offset:2px}
+.yxg main :is(.toolbar,.flt1,.subbar) :is(input:not([type=checkbox]):not([type=radio]),select){border-color:var(--yx2-line);border-radius:var(--yx2-control-r)}
+.yxg main :is(.toolbar,.flt1,.subbar) input::placeholder{color:var(--yx2-muted);opacity:1}
+.yxg main .btn.sec:not(.arm):not([style*="background"]){background:var(--yx2-control);color:var(--yx2-link);border-radius:var(--yx2-control-r)}
+.yxg main :is(.chip,.badge){border-radius:999px}
+.yxg main :is(.badge.s-exp){color:var(--yx2-risk);background:var(--yx2-riskbg);border-color:var(--yx2-risk)}
+.yxg main :is(.badge.s-30,.badge.s-60){color:var(--yx2-caution);background:var(--yx2-cautionbg);border-color:var(--yx2-caution)}
+.yxg :is(#v-mine,#v-msgs,#v-entry,#v-stores,#v-log) .list>.ent{border-color:var(--yx2-line)}
+.yxg #v-mine :is(.msrc,.mfil){border-radius:var(--yx2-control-r);background:var(--yx2-panel)}
+.yxg #v-mine .msrc button.on{color:var(--yx2-selected);background:var(--yx2-selectedbg)}
+.yxg .yfoot{border-color:var(--yx2-line)}.yxg .yfoot .yfname{color:var(--yx2-title)}.yxg .yfoot .yfy{color:var(--yx2-selected)}
+
+.yxg .yx2-past-icon{display:none}
+.yxg :is(.mgRow,.lgRow,.cv-market){border-radius:var(--yx2-control-r)}
+.yxg :is(#v-stores,#v-mine,#v-setup) :is(.mk,.cv-market){border-color:var(--yx2-line)}
+.yxg :is(#v-stores,#v-mine,#v-setup) .mk.on{border-color:var(--yx2-selected);background:var(--yx2-selectedbg)}
+.yxg :is(#v-msgs,#v-log) .lgT b{min-width:0;overflow-wrap:anywhere}
+.yxg :is(#v-msgs,#v-log) .lgT{flex-wrap:wrap}
+.yxg #v-msgs #mgChips{flex-wrap:wrap}
+.yxg header :is(#empOut,#sdLogout,#hdrBell,#menuBtn,#msgBtn,#refreshBtn) svg [stroke="#C9D4F2"]{stroke:currentColor}
+.yxg header #themeBtn svg [fill="#C9D4F2"]{fill:currentColor}
+.yxg body:has(#marketCard:not(.hidden)) header :is(#langBtn,#hdrBell,#empOut),.yxg body:has(#sdLogout:not(.hidden)) header :is(#menuBtn,#msgBtn,#refreshBtn,#sdLogout){color:var(--yx2-title)}
+.yxg :is(#dayAlert,#wkBody) .tier{border-radius:var(--yx2-card-r);color:var(--yx2-title)}
+.yxg :is(#dayAlert,#wkBody) .tier .ts{color:var(--yx2-muted)}
+.yxg :is(#dayAlert,#wkBody) .tier.r{background:var(--yx2-riskbg);border-color:var(--yx2-risk)}
+.yxg :is(#dayAlert,#wkBody) .tier.r b{color:var(--yx2-risk)}
+.yxg :is(#dayAlert,#wkBody) .tier.o{background:var(--yx2-cautionbg);border-color:var(--yx2-caution)}
+.yxg :is(#dayAlert,#wkBody) .tier.o b{color:var(--yx2-caution)}
+.yxg :is(#dayAlert,#wkBody) .tier.g{background:var(--yx2-control);border-color:var(--yx2-line)}
+.yxg :is(#dayAlert,#wkBody) .tier.g b{color:var(--yx2-link)}
+@media(max-width:640px){.yxg #visitBar.visitbar{margin-inline:0;border-radius:var(--yx2-control-r)}.yxg #v-msgs :is(.toolbar,.mgChips){flex-wrap:wrap}}
+.yxg .yx2-action-icon{display:inline-flex;width:1em;height:1em;margin-inline-end:.35em;vertical-align:-.1em;color:currentColor}
+.yxg .yx2-action-icon svg{display:block;width:100%;height:100%}
+@media(max-width:640px){
+ .yxg #v-msgs #mgChips button{flex:1 1 auto;min-width:min(5.5em,100%);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .yxg #p1ExistingToolbar>.toolbar{flex-wrap:wrap;justify-content:start}
+ .yxg #p1ExistingToolbar #sdWho{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+ .yxg #p1ExistingToolbar :is(#sdStar,#sdFollow,#sdReports){flex:0 1 auto;min-width:min(6.25em,100%);min-height:38px;padding-inline:10px;white-space:normal;overflow-wrap:anywhere}
+}
+.yxg #p1ExistingToolbar>.toolbar{flex-wrap:wrap;justify-content:start}
+.yxg #p1ExistingToolbar :is(#sdStar,#sdFollow,#sdReports){flex:0 1 auto;min-width:min(6.25em,100%);min-height:38px;padding-inline:10px;white-space:normal;overflow-wrap:anywhere}
+

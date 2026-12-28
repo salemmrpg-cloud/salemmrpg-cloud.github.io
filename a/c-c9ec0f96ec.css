@@ -1,0 +1,19 @@
+#loginCard .yxHelpWrap{border-top:1px solid var(--lg-trim);margin-top:12px;padding:2px 0 0}
+#v-setup #loginCard #yxHelp{background:none;border:0;margin:0}
+#v-setup #loginCard #yxHelpTitle{width:fit-content;margin-inline:auto;min-height:44px;padding:0 9px;color:var(--lg-accent);font-weight:650;text-decoration:underline;text-underline-offset:.18em;border-radius:6px}
+#v-setup #loginCard #yxHelpTitle:after{display:none}
+#v-setup #loginCard #yxHelpForm{padding:11px 12px 12px;border:1px solid var(--lg-line);border-radius:13px;background:var(--lg-pane)}
+#v-setup #loginCard #yxHelpForm p{color:var(--lg-muted);line-height:1.55}
+#v-setup #loginCard #yxHelpGo{background:var(--lg-primary);color:var(--lg-btn-text);border:1px solid var(--lg-trim);border-radius:13px}
+#v-setup #loginCard #yxHelpResult:not([hidden]){padding:8px;border-inline-start:3px solid var(--lg-accent);background:var(--lg-surface);color:var(--lg-ink)}
+#yxFixtureInbox{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);margin-bottom:12px;line-height:1.55}
+#yxFixtureInbox h2{margin:6px 0 7px;font-size:19px;color:var(--ink)}
+#yxFixtureInbox strong{color:var(--ink)}#yxFixtureInbox p{margin:4px 0;color:var(--ink)}
+#yxFixtureInbox .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#yxFixtureInbox .tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:12px}
+#yxFixtureInbox{width:100%;max-width:calc(100vw - 28px);box-sizing:border-box;margin-inline:auto;overflow-wrap:anywhere}
+#yxFixtureInbox{max-width:min(580px,calc(100vw - 72px))}
+/* The expiry strip remains available wherever the existing signed-in app shows it. */
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden)) #dayAlert{display:none!important}
+/* Do not pin navigation over the long signed-out help form on a phone. */
+body:has(#v-setup:not(.hidden) #loginCard:not(.hidden))>header{position:relative;top:auto}
