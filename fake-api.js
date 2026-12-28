@@ -41,6 +41,17 @@
     return {date:todayISO(), proms:list};
   }
 
+
+  /* bridge rpc names -> handlers */
+  var ALIAS={
+    y_boot:'getBoot', y_me:'me', y_my_perms:'myPerms', y_prom_activity:'promActivity', y_prom_activity_r:'promActivity',
+    y_sup_entries:'getSupEntries', y_my_entries:'getMyEntries', y_list_promoters:'listPromoters', y_list_sups:'listSups',
+    y_new_items:'listNewItems', y_market_stock:'getMarketStock', y_photos:'getPhotos', y_weekly:'weekly',
+    y_msg_inbox:'msgInbox', y_msg_targets:'msgTargets', y_msg_send:'msgSend', y_msg_unread:'msgUnread', y_msg_read:'msgRead',
+    y_follow_up:'followUp', y_fu_list:'fuList', y_change_log:'changeLog', yx_admin_watch:'adminWatch', y_req_list:'listReqs',
+    y_market_reqs:'listMarketReqs', y_sup_ping:'ping', yx_unified_login:'login', y_sup_pw_login:'login', y_sup_device_login:'login',
+    y_claim:'login', y_check_emp:'login', y_sup_code_get:'codeInfo', y_prom_code_get:'codeInfo', y_sp_list:'emptyList', y_sp_team:'emptyList'
+  };
   var R={
     getBoot:function(){
       return {
@@ -49,6 +60,11 @@
       };
     },
     checkSup:function(){ return {name:'مشرف تجريبي', region:'all'}; },
+    me:function(){ return {role:'s', name:'مشرف تجريبي', region:'all', perms:{msg:true,req:true,activity:true}}; },
+    login:function(){ return {ok:true, role:'s', name:'مشرف تجريبي', region:'all'}; },
+    ping:function(){ return {ok:true}; },
+    codeInfo:function(){ return {ok:true, demo:true}; },
+    emptyList:function(){ return []; },
     checkAccess:function(){ return {ok:true, role:'s', name:'مشرف تجريبي', region:'all'}; },
     checkEmp:function(){ return {ok:true, role:'p', name:'مروج أ'}; },
     myPerms:function(){ return {msg:true, req:true, activity:true, stores:true}; },
@@ -81,7 +97,7 @@
     var m=url.match(/\/rest\/v1\/rpc\/([A-Za-z0-9_]+)/), action=m?m[1]:'';
     var body={}; try{ body=(init&&init.body)?JSON.parse(init.body):{}; }catch(e){}
     var key=action.replace(/^y_/,'').replace(/_([a-z])/g,function(_,c){return c.toUpperCase();});
-    var fn=R[action]||R[key];
+    var fn=R[action]||R[key]||R[ALIAS[action]];
     if(!fn){ if(window.console) console.info('[demo] no fake for action:',action); return Promise.resolve(ok(null)); }
     try{ return Promise.resolve(ok(fn(body))); }catch(e){ return Promise.resolve(ok(null)); }
   };
