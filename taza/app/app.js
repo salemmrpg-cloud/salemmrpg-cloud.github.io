@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.9 · 29 Dec';
+const KEY='taza.v1', VER='v1.0 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -57,9 +57,9 @@ function topbar(extra){
 }
 function dock(a){
  return '<div class="dock"><div class="dock-in">'
- +'<button data-go="#/home" class="'+(a==='home'?'on':'')+'"><span class="ic">🏠</span>الرئيسية</button>'
- +'<button data-go="#/entry" class="'+(a==='entry'?'on':'')+'"><span class="ic">✚</span>إدخال</button>'
- +'<button data-go="#/entries" class="'+(a==='entries'?'on':'')+'"><span class="ic">📋</span>إدخالاتي</button>'
+ +'<button data-go="#/home" class="'+(a==='home'?'on':'')+'">الرئيسية</button>'
+ +'<button data-go="#/entry" class="'+(a==='entry'?'on':'')+'">إدخال</button>'
+ +'<button data-go="#/entries" class="'+(a==='entries'?'on':'')+'">إدخالاتي</button>'
  +'</div></div>';
 }
 function drawer(){
@@ -90,21 +90,22 @@ function loginView(msg){
  +'<p class="sub" style="margin:12px 0 0">تجريبي: 1001 وأي كلمة مرور</p></div>'
  +'<p class="sub" style="text-align:center;margin-top:14px">'+VER+'</p></div></div>';
 }
+const TILE_SUB={now:'منتهي أو خطر',b30:'تحتاج متابعة',b60:'',b90:''};
 function homeView(){
- const te=todayEntries(),last=myEntries().slice(0,4);
+ const last=myEntries().slice(0,4),total=myEntries().length;
  const cnt={now:0,b30:0,b60:0,b90:0};
  myEntries().forEach(e=>{const k=bucketOf(e.expiry);if(cnt[k]!==undefined)cnt[k]++});
- const tile=(k)=>'<div class="tile '+BUCKETS[k].c+'" data-go="#/bucket/'+k+'"><b>'+ar(cnt[k])+'</b><span>'+BUCKETS[k].t+'</span></div>';
+ const tile=k=>'<div class="xtile '+BUCKETS[k].c+'" data-go="#/bucket/'+k+'"><b>'+ar(cnt[k])+'</b><div class="lbl">'+BUCKETS[k].t+'</div><div class="sub">'+(TILE_SUB[k]||'')+'</div></div>';
  const rows=last.length?last.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry);
-  return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون · '+esc(e.marketName||'')+'</div></div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
+  return '<div class="erow"><div style="min-width:0"><div class="t">'+esc(it.name)+'</div><div class="s">'+ar(e.q.cs)+' كرتون · '+esc(fmtDate(e.expiry))+'</div></div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
   :'<div class="empty">ما فيه إدخالات بعد — ابدأ من زر «إدخال»</div>';
  const v=db.visit;
  return '<div class="app"><div class="hd"><div><div class="hi">'+greet()+'</div><div class="nm">'+esc(user().name)+'</div></div>'
  +topbar('<button class="tb" data-go="#/messages">💬</button>')+'</div>'
- +'<div class="card visit" data-go="#/markets"><div><div class="lbl">'+(v?'زيارة مفتوحة · '+ar(Math.max(0,Math.round((Date.now()-v.startedAt)/60000)))+' دقيقة':'السوق الحالي')+'</div><div class="mk">'+esc(curMarket().name)+'</div></div><button class="btn-scan" data-go="#/entry">امسح الباركود</button></div>'
+ +'<div class="visit" data-go="#/markets"><div class="lbl">'+(v?'زيارتك الحالية · '+ar(Math.max(0,Math.round((Date.now()-v.startedAt)/60000)))+' دقيقة':'زيارتك الحالية')+'</div><div class="mk">'+esc(curMarket().name)+'</div><button class="btn-scan" data-go="#/entry">امسح الباركود</button></div>'
  +'<div class="tiles">'+tile('now')+tile('b30')+tile('b60')+tile('b90')+'</div>'
+ +'<div class="sect"><h2>آخر إدخالاتك</h2><a href="#/entries" data-go="#/entries">'+ar(total)+' إدخال</a></div><div class="card">'+rows+'</div>'
  +'<div class="card heroMini" data-go="#/heroes"><div class="erow" style="border:0;padding:0"><div><div class="t">🏆 الأبطال</div><div class="s">ترتيبك '+ar(heroRank())+' من '+ar(HEROES.length)+' · '+ar((HEROES.find(h=>h.me)||{s:0}).s)+' نقطة</div></div><span class="pill g">عرض</span></div></div>'
- +'<div class="sect"><h2>آخر إدخالاتك</h2><a href="#/entries" data-go="#/entries">الكل</a></div><div class="card">'+rows+'</div>'
  +dock('home')+drawer()+marketSheet()+'</div>';
 }
 function marketsView(){
@@ -152,69 +153,31 @@ function itemsView(){
 }
 function entryView(){
  const sel=draft.itemId?item(draft.itemId):null;
- const found=sel?'<div class="card" style="margin:0 0 12px"><div class="erow"><div><div class="t">'+esc(sel.name)+'</div><div class="s">'+esc(sel.sku)+' · '+esc(sel.bar)+'</div></div><span class="pill g">محدد</span></div></div>':'';
  const q=draft.q;
  const thumbs=draft.photos.length?'<div class="thumbs">'+draft.photos.map((p,i)=>'<span class="del"><img src="'+p+'"><b data-photo="'+i+'">×</b></span>').join('')+'</div>':'';
- return '<div class="app"><div class="hd"><div><div class="hi">إدخال جديد</div><div class="nm">'+esc(curMarket().name)+'</div></div>'+topbar()+'</div>'
- +'<div class="scanbox"><span class="big">▣</span>امسح الباركود أو اكتب الاسم أو الكود'
- +'<div class="chips" style="margin-top:10px"><button class="chip" data-act="cam">📷 الكاميرا</button><button class="chip" data-act="gallery">🖼 من الصور</button><button class="chip" data-act="scan">⌨ كتابة</button></div>'
- +'<div class="camnote">الكاميرا تقرأ الباركود مباشرة، وتقدر تختار صورة فيها باركود.</div></div>'
- +'<label>الصنف</label><input id="q" placeholder="اكتب اسم الصنف أو الكود" value=""><div id="hits"></div>'+found
- +'<label>تاريخ الانتهاء</label><div class="row">'
- +'<div class="col"><div class="cap">يوم</div><input id="d-day" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="يوم" value="'+esc(draft.day)+'" style="text-align:center"></div>'
- +'<div class="col"><div class="cap">شهر</div><input id="d-month" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="شهر" value="'+esc(draft.month)+'" style="text-align:center"></div>'
- +'<div class="col"><div class="cap">سنة</div><input id="d-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="سنة" value="'+esc(draft.year)+'" style="text-align:center"></div></div>'
+ const qcard=(cap,key)=>'<div class="qcard"><div class="qcap">'+cap+'</div><button class="qplus" data-q="'+key+'" data-d="1">+</button><div class="qval">'+ar(q[key])+'</div><button class="qminus" data-q="'+key+'" data-d="-1">−</button></div>';
+ return '<div class="app"><div class="hd"><div><div class="nm">إدخال صنف</div><div class="hi">خطوة واحدة في شاشة واحدة · '+esc(curMarket().name)+'</div></div>'+topbar('<button class="tb" data-go="#/messages">💬</button>')+'</div>'
+ +'<div class="scanbox"><div class="sbTitle">امسح الباركود</div><div class="sbSub">أو اكتب الاسم أو الكود</div>'
+ +'<div class="chips" style="justify-content:center;margin-top:10px"><button class="chip" data-act="cam">📷 الكاميرا</button><button class="chip" data-act="gallery">🖼 من الصور</button><button class="chip" data-act="scan">⌨ كتابة</button></div></div>'
+ +'<input id="q" placeholder="اكتب اسم الصنف أو الكود" value=""><div id="hits"></div>'
+ +'<div class="itemcard'+(sel?'':' dim')+'"><div class="ic-lbl">الصنف</div><div class="ic-name">'+(sel?esc(sel.name):'لم تحدد الصنف بعد')+'</div>'+(sel?'<div class="ic-sub">'+esc(sel.sku)+' · '+esc(sel.bar)+'</div>':'')+'</div>'
+ +'<div class="datecard"><div class="dc-h">تاريخ الانتهاء</div><div class="row3">'
+ +'<div class="col"><input id="d-day" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="يوم" value="'+esc(draft.day)+'" style="text-align:center"></div>'
+ +'<div class="col"><input id="d-month" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="شهر" value="'+esc(draft.month)+'" style="text-align:center"></div>'
+ +'<div class="col"><input id="d-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="سنة" value="'+esc(draft.year)+'" style="text-align:center"></div></div>'
  +'<div class="err" id="derr"></div>'
- +'<div class="chips"><button class="chip" data-add="1">بعد شهر</button><button class="chip" data-add="3">بعد ٣ أشهر</button><button class="chip" data-add="6">بعد ٦ أشهر</button></div>'
- +'<label>الكمية</label><div class="row">'
- +'<div class="col"><div class="cap">حبة</div><div class="val">'+ar(q.pc)+'</div><div class="ops"><button data-q="pc" data-d="1">+</button><button data-q="pc" data-d="-1">−</button></div></div>'
- +'<div class="col"><div class="cap">أوتر</div><div class="val">'+ar(q.ou)+'</div><div class="ops"><button data-q="ou" data-d="1">+</button><button data-q="ou" data-d="-1">−</button></div></div>'
- +'<div class="col"><div class="cap">كرتون</div><div class="val">'+ar(q.cs)+'</div><div class="ops"><button data-q="cs" data-d="1">+</button><button data-q="cs" data-d="-1">−</button></div></div></div>'
+ +'<div class="chips"><button class="chip" data-add="1">بعد شهر</button><button class="chip" data-add="3">بعد ٣ أشهر</button><button class="chip" data-add="6">بعد ٦ أشهر</button></div></div>'
+ +'<div class="qgrid">'+qcard('حبة','pc')+qcard('أوتر','ou')+qcard('كرتون','cs')+'</div>'
  +'<details class="more"><summary>تفاصيل إضافية</summary>'
  +'<label>رقم التشغيلة (اختياري)</label><input id="batch" placeholder="يُقرأ من الصورة لاحقًا" value="'+esc(draft.batch)+'">'
  +'<label>الموضع</label><select id="place"><option '+(draft.place==='رف'?'selected':'')+'>رف</option><option '+(draft.place==='مستودع'?'selected':'')+'>مستودع</option></select>'
  +'<label>ملاحظات</label><input id="notes" placeholder="اختياري" value="'+esc(draft.notes)+'"></details>'
  +'<label>صور (حتى ٣)</label><div class="chips"><button class="chip" data-act="gallery">🖼 إضافة صورة</button></div>'+thumbs
- +'<div class="btns"><button class="b1" data-act="save">حفظ ومسح التالي</button><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
+ +'<div class="btns"><button class="b1" data-act="save">حفظ ومسح التالي</button></div>'
+ +'<button class="backlink" data-go="#/home">رجوع للرئيسية</button>'
  +'<input type="file" id="ph" accept="image/*" multiple class="hide">'
  +'<video id="camv" autoplay playsinline muted class="hide" style="width:100%;border-radius:14px;margin-top:10px"></video>'
  +dock('entry')+drawer()+marketSheet()+'</div>';
-}
-/* keep the page at phone size: block pinch-zoom and stray double-tap zoom */
-['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
-let _lastTap=0;
-document.addEventListener('touchend',e=>{const t=Date.now(),hit=e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea,label,summary');
- if(t-_lastTap<320&&!hit){e.preventDefault()}
- _lastTap=t},{passive:false});
-document.addEventListener('dblclick',e=>{if(!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))e.preventDefault()},{passive:false});
-let flt={market:'all',status:'all'};
-function entriesView(){
- const all=myEntries();
- const list=all.filter(e=>(flt.market==='all'||e.marketId===flt.market)&&(flt.status==='all'||bucketOf(e.expiry)===flt.status));
- const head='<div class="hd"><div><div class="hi">إجمالي '+ar(all.length)+' · معروض '+ar(list.length)+'</div><div class="nm">إدخالاتي</div></div>'+topbar()+'</div>';
- const mchips='<div class="fchips"><button class="fchip '+(flt.market==='all'?'on':'')+'" data-fm="all">كل الأسواق</button>'+MARKETS.map(m=>'<button class="fchip '+(flt.market===m.id?'on':'')+'" data-fm="'+m.id+'">'+esc(m.name)+'</button>').join('')+'</div>';
- const schips='<div class="fchips"><button class="fchip '+(flt.status==='all'?'on':'')+'" data-fs="all">كل الحالات</button>'+Object.keys(BUCKETS).map(k=>'<button class="fchip '+(flt.status===k?'on':'')+'" data-fs="'+k+'">'+BUCKETS[k].t+'</button>').join('')+'<button class="fchip '+(flt.status==='ok'?'on':'')+'" data-fs="ok">سليم</button></div>';
- const rows=list.length?list.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry),wd=db.withdrawals.some(w=>w.entryId===e.id);
-  return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(e.marketName||'')+' · '+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون '+ar(e.q.ou)+' أوتر '+ar(e.q.pc)+' حبة</div>'
-   +(wd?'<div class="s">مسحوب</div>':'<button class="wd" data-wd="'+e.id+'">تسجيل سحب</button>')+'</div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
-  :'<div class="empty">ما فيه إدخالات بهذا الفلتر</div>';
- return '<div class="app">'+head+mchips+schips+'<div class="card">'+rows+'</div>'+dock('entries')+drawer()+'</div>';
-}
-function simple(title,body){
- return '<div class="app"><div class="hd"><div><div class="hi">القائمة</div><div class="nm">'+esc(title)+'</div></div>'+topbar()+'</div>'+body
- +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'+dock('home')+drawer()+marketSheet()+'</div>';
-}
-function requestView(){
- const list=db.requests.map(r=>'<div class="erow"><div><div class="t">'+esc(r.name)+'</div><div class="s">'+esc(r.at)+'</div></div><span class="pill a">بانتظار الإدارة</span></div>').join('');
- return simple('طلب صنف جديد','<div class="card"><label>اسم الصنف</label><input id="rname" placeholder="مثال: نسكافيه جولد ٢٠٠جم"><label>الباركود (اختياري)</label><input id="rbar" inputmode="numeric" placeholder=""><div class="btns"><button class="b1" data-act="req">إرسال الطلب</button></div></div><div class="card">'+(list||'<div class="empty">ما فيه طلبات</div>')+'</div>');
-}
-function messagesView(){
- const rows=db.msgs.map(m=>'<div class="erow"><div><div class="t">'+esc(m.from)+'</div><div class="s">'+esc(m.body)+'</div></div><span class="pill">'+esc(m.at)+'</span></div>').join('');
- return simple('الرسائل','<div class="card">'+(rows||'<div class="empty">ما فيه رسائل</div>')+'</div>');
-}
-function targetsView(){
- const te=todayEntries().length,p=Math.min(100,Math.round(te/Math.max(1,user().goal)*100));
- return simple('أهدافي','<div class="card"><div class="erow"><div class="t">هدف اليوم</div><span class="pill '+(p>=100?'g':'a')+'">'+ar(te)+' / '+ar(user().goal)+'</span></div><div class="erow"><div class="t">نسبة الإنجاز</div><span class="pill">'+ar(p)+'٪</span></div></div>');
 }
 const HEROES=[
  {n:'خالد العمري',s:96,e:214},

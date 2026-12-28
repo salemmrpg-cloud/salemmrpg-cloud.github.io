@@ -192,3 +192,54 @@ html[data-theme="dark"] .erow.me{background:#14301f}
 html[data-theme="dark"] .cert{background:#182031;border-color:#4a3f22;color:#e8eef8}
 html[data-theme="dark"] .cert .cname{color:#e8eef8}
 html[data-theme="dark"] .cert .ctext{color:#b9c6da}
+
+/* ---- v1.0 design: pill dock, big tiles, mockup entry ---- */
+.dock{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;padding:8px 14px 12px;background:none;border:0;z-index:20;pointer-events:none}
+.dock-in{display:flex;gap:6px;width:100%;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 26px rgba(15,25,45,.14);pointer-events:auto}
+.dock button{flex:1;background:none;border:0;padding:11px 0;color:var(--mut);font-size:13px;font-weight:700;border-radius:999px}
+.dock button.on{background:var(--navy);color:#fff}
+.visit{display:block;background:var(--navy);color:#fff;border:0;border-radius:18px;padding:16px;margin-bottom:12px}
+.visit .lbl{font-size:12px;color:#b9c6dd;margin-bottom:2px}
+.visit .mk{font-size:19px;font-weight:800;color:#fff;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-scan{display:block;width:100%;background:#2fcf8f;color:#08382a;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:800;text-align:center}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.xtile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center}
+.xtile b{display:block;font-size:30px;font-weight:800;color:var(--navy);line-height:1.15}
+.xtile .lbl{font-size:13px;color:var(--txt);margin-top:2px}
+.xtile .sub{font-size:11px;color:var(--mut);margin-top:2px;min-height:15px}
+.xtile.t-now{background:#fdf0ec;border-color:#f7ded5}
+.xtile.t-now b{color:#c33a2a}
+.xtile.t-30{background:#fdf4e3;border-color:#f4e2c0}
+.xtile.t-30 b{color:#b8730a}
+.xtile.t-60,.xtile.t-90{background:var(--card)}
+.scanbox{border:2px dashed #b9c4d6;border-radius:18px;padding:18px 14px;text-align:center;background:var(--card);margin-bottom:10px}
+.scanbox .sbTitle{font-size:17px;font-weight:800;color:var(--txt)}
+.scanbox .sbSub{font-size:12.5px;color:var(--mut);margin-top:4px}
+.itemcard{background:var(--navy);color:#fff;border-radius:18px;padding:16px;margin:10px 0 12px}
+.itemcard .ic-lbl{font-size:12px;color:#b9c6dd}
+.itemcard .ic-name{font-size:19px;font-weight:800;color:#fff;margin-top:4px}
+.itemcard .ic-sub{font-size:11.5px;color:#b9c6dd;margin-top:4px}
+.itemcard.dim{background:#3b4a68}
+html[data-theme="dark"] .itemcard.dim{background:#1b2437}
+.datecard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.datecard .dc-h{font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 10px;text-align:center}
+.qcard .qcap{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px}
+.qcard .qplus{width:100%;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:20px;font-weight:700;padding:8px 0}
+.qcard .qval{font-size:26px;font-weight:800;color:var(--txt);padding:8px 0}
+.qcard .qminus{width:100%;border:1px solid var(--line);border-radius:12px;background:#eef2f8;color:var(--navy);font-size:20px;font-weight:700;padding:6px 0}
+.b1{background:#2fcf8f;color:#08382a;font-weight:800}
+.backlink{display:block;width:100%;background:none;border:0;color:#2f6bd8;font-size:14px;font-weight:700;padding:14px 0 4px;text-align:center}
+html[data-theme="dark"] .dock-in{background:#131b2b;border-color:#27334b;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+html[data-theme="dark"] .dock button.on{background:#2c3d61;color:#fff}
+html[data-theme="dark"] .xtile{background:#182031;border-color:#27334b}
+html[data-theme="dark"] .xtile.t-now{background:#2a1a17;border-color:#43241d}
+html[data-theme="dark"] .xtile.t-30{background:#2a2214;border-color:#43351d}
+html[data-theme="dark"] .xtile b{color:#e8eef8}
+html[data-theme="dark"] .xtile.t-now b{color:#ff958b}
+html[data-theme="dark"] .xtile.t-30 b{color:#f7c979}
+html[data-theme="dark"] .qcard .qminus{background:#1d2740;border-color:#2c3a56;color:#dfe7f5}
+html[data-theme="dark"] .qcard .qplus{background:#2c3d61}
+html[data-theme="dark"] .backlink{color:#8fb4ff}
