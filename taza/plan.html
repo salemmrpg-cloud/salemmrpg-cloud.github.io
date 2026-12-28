@@ -1,0 +1,60 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaZa — المرحلة الأولى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1F2D4D;--green:#3DDC97;--greend:#17704C;--bg:#EEF1F7;--ink:#1a2e5c;--muted:#6b7385;--line:#e2e7f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Cairo,system-ui,sans-serif;color:var(--ink);line-height:1.85}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+.top{background:var(--navy);color:#fff;border-radius:20px;padding:20px 18px;margin-bottom:16px}
+.top h1{margin:0;font-size:22px}
+.top p{margin:6px 0 0;color:#c9d3e6;font-size:13px}
+h1,h2{font-size:19px;margin:26px 0 10px;color:var(--navy)}
+h3{font-size:16px;margin:18px 0 8px;color:var(--navy)}
+p,li{font-size:15px}
+blockquote{margin:0 0 14px;padding:12px 14px;background:#fff8e6;border-inline-start:4px solid #e8c45c;border-radius:12px;color:#6b5320;font-size:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:10px 0 18px;font-size:14px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f6f8fc;color:var(--navy);font-weight:700}
+tr:last-child td{border-bottom:0}
+code{background:#eef1f7;border-radius:6px;padding:1px 6px;font-size:13px;direction:ltr;display:inline-block}
+ul,ol{padding-inline-start:22px;margin:8px 0 16px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+strong{color:var(--navy)}
+.foot{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
+</style></head><body><div class="wrap">
+<div class="top"><h1>TaZa — المرحلة الأولى</h1><p>الخطة · رسم الشاشات · تصميم قاعدة البيانات — للعرض والموافقة قبل البناء</p></div>
+<h1>TaZa — المرحلة الأولى: الخطة، الشاشات، قاعدة البيانات</h{n}>
+<blockquote>نسخة عمل أولى للعرض على صاحب العمل. لا بناء ولا نشر قبل الموافقة.</blockquote>
+<h2>١) الخطة باختصار</h{n}>
+<p><strong>ما نبنيه:</strong> تطبيق ويب يُثبَّت على الجوال (PWA) لمتابعة تواريخ صلاحية الأصناف في الأسواق، بثلاثة أدوار: مروج، مشرف، إدارة.</p>
+<p><strong>كيف نشتغل:</strong> ست مراحل كما طلبت، وفي نهاية كل مرحلة رابط تجربة أو صور، وننتظر موافقتك.</p>
+<table><thead><tr><th>المرحلة</th><th>المخرج</th><th>ما تراه أنت</th></tr></thead><tbody><tr><td>١ (هذه)</td><td>الخطة + رسم الشاشات + تصميم قاعدة البيانات</td><td>هذا المستند + صور الشاشات</td></tr><tr><td>٢</td><td>الدخول + صفحة المروج كاملة مع العمل بدون إنترنت</td><td>رابط تجربة ببيانات وهمية</td></tr><tr><td>٣</td><td>صفحة المشرف</td><td>رابط تجربة</td></tr><tr><td>٤</td><td>الإدارة والتقارير والتصدير</td><td>رابط تجربة</td></tr><tr><td>٥</td><td>نقل البيانات من التطبيق الحالي ومطابقة الأعداد</td><td>تقرير مطابقة: كل عدد قبل وبعد</td></tr><tr><td>٦</td><td>تجربة مع عدد قليل من المروجين ثم الإطلاق</td><td>شرح مبسط لكل دور</td></tr></tbody></table>
+<p><strong>التقنية (قراري، وأشرحه ببساطة):</strong> React + TypeScript + Vite + Tailwind، وتُبنى كتطبيق يُثبَّت على الشاشة الرئيسية ويعمل بدون إنترنت، ويحفظ في الجهاز ويرفع عند رجوع الاتصال بدون تكرار.</p>
+<p><strong>الاستضافة وقاعدة البيانات — قرار معلّق:</strong> البرومبت يقول Supabase و Cloudflare، وأنت اخترت جيت هب وما نستهلك بيانات. لهذا:</p>
+<ul><li><strong>الآن:</strong> نبني على حساب جيت هب (نسخة تجريبية) ببيانات وهمية محفوظة في الجهاز. لا حساب سحابي، لا استهلاك، لا بيانات حقيقية.</li><li><strong>قبل المرحلة ٥ (نقل البيانات):</strong> نختار قاعدة البيانات. الدخول الحقيقي والصلاحيات على الخادم لا تعمل بدونها. سأعرض عليك خيارين بالتكلفة قبل ذلك الوقت.</li></ul>
+<h2>٢) رسم الشاشات</h{n}>
+<h3>أ) المروج (٦ شاشات)</h{n}>
+<ol><li><strong>الرئيسية (Bento):</strong> التحية والاسم، زر الرسائل أعلى، بطاقة الزيارة الحالية (السوق + زر كبير «امسح الباركود»)، أربع بلاطات: اسحب الحين / خلال ٣٠ يوم / ٣١–٦٠ / ٦١–٩٠، «آخر إدخالاتك» مع وسم الحالة، شريط سفلي: الرئيسية / إدخال / إدخالاتي.</li><li><strong>اختيار السوق وبدء الزيارة:</strong> قائمة أسواقه، زر «ابدأ الزيارة»، وطلب إضافة سوق أو تغييره.</li><li><strong>إدخال صنف (شاشة واحدة):</strong> مربع مسح متقطع (كاميرا أو صورة أو بحث بالاسم/الكود)، بطاقة الصنف، تاريخ يوم/شهر/سنة مع اختصارات بعد شهر/٣/٦ أشهر، رقم التشغيلة (اختياري، ويُقرأ من الصورة)، أعمدة الكرتون/الأوتر/الحبة (＋ فوق والرقم ثم −)، رف أو مستودع، ملاحظات، «حفظ ومسح التالي». تنبيه فوري عند التكرار أو تاريخ غير منطقي.</li><li><strong>طلب صنف جديد:</strong> الاسم والصورة والباركود، ويذهب للمشرف للمراجعة.</li><li><strong>قائمة أصناف السوق:</strong> المدخل اليوم والباقي.</li><li><strong>إدخالاتي:</strong> فلتر السوق والفئة وكل الحالات (منها سليم)، تعديل، وتسجيل سحب الصنف.</li></ol>
+<p>   + <strong>الرسائل والإشعارات</strong> و<strong>ترتيب الأبطال</strong>.</p>
+<h3>ب) المشرف (٧ شاشات)</h{n}>
+<ol><li><strong>الرئيسية:</strong> الحرج أولاً (الصنف، السوق، الأيام)، ثم مروجو اليوم (بلا إدخال / قليل / ممتاز) مع زر تذكير وتأكيد، ثم أعداد الحالات.</li><li><strong>الإدخالات:</strong> بحث + زر «تصفية» (قناة، عميل، سوق، مروج، فئة، مدينة، فترة، حالة)، بطاقات على الجوال وجدول على الكمبيوتر، تصدير Excel و PDF بعربي سليم.</li><li><strong>المروجون:</strong> القائمة، النشاط، آخر دخول، إضافة، إعادة تعيين الرمز، إيقاف.</li><li><strong>المتابعة:</strong> تسجيل سبب ← بدأ العمل ← إغلاق الحالة.</li><li><strong>طلبات المروجين:</strong> سوق أو صنف، موافقة أو رفض مع سبب.</li><li><strong>طلب خاص للإدارة:</strong> المدينة والتاريخ ← الأسواق والمروجون ← المراجعة والإرسال.</li><li><strong>التقارير والأهداف والأبطال والرسائل.</strong></li></ol>
+<h3>ج) الإدارة (٨ شاشات)</h{n}>
+<ol><li><strong>الرئيسية:</strong> الأقرب للانتهاء، إجمالي الإدخالات، الزيارات المفتوحة، المتابعات المغلقة، أسواق بلا مسؤول، إجازة مع تغطية.</li><li><strong>الأصناف:</strong> قائمة واحدة، رفع من Excel، إضافة وتعديل، صور (رفع أو رابط)، فلتر «بدون صورة»، مراجعة الأصناف الجديدة ومنع المكرر.</li><li><strong>الأسواق:</strong> المدينة، القناة (KA, PS, Discounter, WS)، العميل، المروج الأساسي والمكلف بالتغطية.</li><li><strong>المشرفون:</strong> إضافة، تفعيل/إيقاف، صلاحيات لكل مشرف.</li><li><strong>الأهداف:</strong> لكل مروج وسوق، مع ترتيب اليوم.</li><li><strong>التقارير:</strong> ملخص (أسبوع/شهر/سنة)، ترتيب الأسواق بالكراتين، تنبيهات ٣٠/٦٠/٩٠، سجل الزيارات، المسحوبات، نشاط المشرفين، تقرير أسبوعي PDF.</li><li><strong>الأبطال:</strong> شهادات.</li><li><strong>سجل التغييرات واستهلاك التطبيق</strong>، و«عرض كـ» للمشاهدة فقط.</li></ol>
+<h2>٣) تصميم قاعدة البيانات (المقترح)</h{n}>
+<p><strong>الأساس:</strong> كل جدول له معرّف فريد وتاريخ إنشاء وتعديل، والحذف ناعم (سجل يبقى ولا يُمحى) إلا ما تنص عليه الإدارة.</p>
+<table><thead><tr><th>الجدول</th><th>أهم الأعمدة</th><th>لماذا</th></tr></thead><tbody><tr><td><code>cities</code></td><td>id, name_ar, name_en</td><td>المدن</td></tr><tr><td><code>customers</code></td><td>id, name_ar, name_en</td><td>العملاء</td></tr><tr><td><code>channels</code></td><td>id, code (KA/PS/Discounter/WS), name</td><td>القنوات</td></tr><tr><td><code>markets</code></td><td>id, name, city_id, channel_id, customer_id, code, active</td><td>الأسواق</td></tr><tr><td><code>market_assignments</code></td><td>market_id, promoter_id, role (أساسي/تغطية), from, to</td><td>من مسؤول عن السوق</td></tr><tr><td><code>users</code></td><td>id, role (promoter/supervisor/admin), name, emp_no, email, phone, supervisor_id, active</td><td>كل المستخدمين</td></tr><tr><td><code>user_markets</code></td><td>user_id, market_id</td><td>أسواق المروج</td></tr><tr><td><code>items</code></td><td>id, sku, barcode, name_ar, name_en, category, pack_cs, pack_ou, pack_pc, image_url, active, approved</td><td>الأصناف</td></tr><tr><td><code>item_requests</code></td><td>id, name, barcode, image_url, promoter_id, status, decided_by, decided_at</td><td>طلبات الأصناف الجديدة</td></tr><tr><td><code>visits</code></td><td>id, market_id, promoter_id, started_at, finished_at, device_id</td><td>الزيارات</td></tr><tr><td><code>entries</code></td><td>id, visit_id, market_id, promoter_id, item_id, expiry_date, cs, ou, pc, batch, place (رف/مستودع), notes, status, created_at, client_uuid</td><td>الإدخالات — <code>client_uuid</code> يمنع التكرار عند الرفع بعد انقطاع</td></tr><tr><td><code>withdrawals</code></td><td>id, entry_id, promoter_id, qty, reason, created_at</td><td>سحب الصنف</td></tr><tr><td><code>followups</code></td><td>id, entry_id, reason, state (مسجل/بدأ العمل/مغلق), opened_by, opened_at, closed_at</td><td>المتابعة</td></tr><tr><td><code>market_requests</code></td><td>id, promoter_id, market_id, kind (إضافة/تغيير), status, decided_by</td><td>طلبات الأسواق</td></tr><tr><td><code>targets</code></td><td>id, promoter_id, market_id, date, goal</td><td>الأهداف اليومية</td></tr><tr><td><code>messages</code></td><td>id, from_user, to_user, body, kind, read_at</td><td>الرسائل</td></tr><tr><td><code>notifications</code></td><td>id, user_id, kind, payload, read_at</td><td>الإشعارات</td></tr><tr><td><code>heroes</code></td><td>id, promoter_id, period, score, certificate_url</td><td>الأبطال</td></tr><tr><td><code>change_log</code></td><td>id, actor, table, row_id, action, before, after, at</td><td>سجل التغييرات</td></tr><tr><td><code>settings</code></td><td>key, value</td><td>حدود الحالات، الإعدادات العامة</td></tr></tbody></table>
+<p><strong>حالة الصنف:</strong> لا تُخزَّن كرقم ثابت، بل تُحسب من تاريخ الانتهاء بتوقيت الرياض: منتهي ≤ ٠، حرج ١–٣٠، قريب ٣١–٦٠، متابعة ٦١–٩٠، سليم &gt; ٩٠. هكذا لا تتجمد الحالة في البيانات.</p>
+<p><strong>الصلاحيات (على الخادم وقاعدة البيانات لا في الواجهة):</strong></p>
+<ul><li>المروج: يقرأ أسواقه وإدخالاته فقط، ويكتب في زياراته.</li><li>المشرف: يقرأ/يكتب في نطاق فريقه وأسواقه فقط.</li><li>الإدارة: كل شيء + «عرض كـ» للقراءة فقط.</li><li>كلمات المرور مشفرة، لا يراها أحد، والإعادة فقط. حد لمحاولات الدخول.</li></ul>
+<p><strong>بدون إنترنت:</strong> كل إدخال يُحفظ في الجهاز أولا بمعرّف فريد، ويُرفع عند رجوع الاتصال، والمعرّف الفريد يمنع التكرار. يظهر «بانتظار الرفع» حتى يتأكد الرفع.</p>
+<p><strong>النسخ الاحتياطي:</strong> نسخة يومية كاملة (ملف مضغوط محفوظ عندنا ونسخة عندك)، وخطوات الاسترجاع مكتوبة لك بخطوات مرقمة قبل الإطلاق.</p>
+<h2>٤) تعارضات مع التطبيق الحالي (أخبرك بها كما طلبت)</h{n}>
+<ol><li><strong>الاستضافة وقاعدة البيانات:</strong> البرومبت يقول Supabase + Cloudflare؛ أنت اخترت جيت هب. الحل المقترح أعلاه: نبني على جيت هب الآن، ونقرر قاعدة البيانات قبل نقل البيانات.</li><li><strong>الدخول:</strong> التطبيق الحالي يدخل المروج برقمه ورمز، والصلاحيات ليست مطبقة بالكامل على الخادم. البرومبت يطلب صلاحيات على الخادم وقاعدة البيانات وحد للمحاولات — هذا تحسين مطلوب، ويحتاج قاعدة البيانات.</li><li><strong>حدود الحالات:</strong> التطبيق الحالي يستخدم نفس الحدود (٠ / ٣٠ / ٦٠ / ٩٠) — لا تعارض.</li><li><strong>الاسم:</strong> البرومبت يقول الاسم YCheck X، وأنت طلبت اسم تجربة TaZa. سأستخدم TaZa في النسخة التجريبية، والهوية (الشعار والألوان والنص «المتابعة صح... تفرق») تبقى كما في ملفات الشعار الحالية.</li><li><strong>الشعارات:</strong> البرومبت يطلب ملفي الشعار. الملفان موجودان في كود التطبيق الحالي وسأستخدمهما كما هما، ولن أرسم بديلاً.</li></ol>
+<h2>٥) سؤال واحد، مع اقتراحي</h{n}>
+<p><strong>متى نحتاج قاعدة البيانات؟</strong></p>
+<p>اقتراحي: نكمل المرحلتين ٢ و٣ ببيانات تجريبية محفوظة في الجهاز (بدون أي حساب سحابي وبدون استهلاك)، ونختار قاعدة البيانات قبل المرحلة ٥ فقط، لأنها لحظة نقل بياناتك الحقيقية. بهذا تشوف الشكل والاستخدام قبل أي التزام أو تكلفة.</p>
+<p>هل نمشي بهذا؟</p>
+<div class="foot">نسخة تجريبية — لا بيانات حقيقية · rpg</div>
+</div></body></html>
