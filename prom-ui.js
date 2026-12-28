@@ -5,7 +5,11 @@
   R.classList.add('pu');
   function LS(k){ try{ return JSON.parse(localStorage.getItem('exp.'+k)||'null'); }catch(e){ return null; } }
   function loggedIn(){ try{ return !!(localStorage.getItem('exp.emp')||localStorage.getItem('exp.visit')); }catch(e){ return false; } }
-  function promoName(){ var m=(document.body.innerText||'').match(/أهلاً\s+([^\n]+)/); if(m) return m[1].trim(); var p=LS('empOk')||{}; return p.name||'مروج'; }
+  function promoName(){
+    try{ var m=(document.body.innerText||'').match(/أهلاً\s+([^\n]+)/); if(m&&m[1]&&m[1].trim()){ localStorage.setItem('pu.name',m[1].trim()); return m[1].trim(); } }catch(e){}
+    try{ var c=localStorage.getItem('pu.name'); if(c) return c; }catch(e){}
+    var p=LS('empOk')||{}; return p.name||'مروج';
+  }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function dayDiff(iso){ var t=new Date(String(iso||'')+'T00:00:00'); if(isNaN(t)) return null;
     var n=new Date(); var today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -13,7 +17,8 @@
   function rows(){
     var D=window.__YX_DEMO||{}; var list=Array.isArray(D.entries)?D.entries.slice():[];
     return list.map(function(e){ return {sku:e.sku, m:e.m, c:e.c, exp:e.exp, ct:+e.ctn||0, t:e.t||'', desc:(function(){
-      var it=(D.items||[]).filter(function(a){ return String(a[1])===String(e.sku); })[0]; return it?it[2]:e.sku; })()}; });
+      var it=(D.items||[]).filter(function(a){ return String(a[1])===String(e.sku); })[0];
+      return it?(it[6]||it[2]):e.sku; })()}; });
   }
   function buckets(list){
     var b={now:0,d30:0,d60:0,d90:0};
@@ -100,8 +105,23 @@
       man.textContent='امسح الباركود أو اكتب الاسم أو الكود';
     }
   }
+  function collapse(){
+    var det=document.getElementById('detCard'); if(!det||document.getElementById('puMoreTop')) return;
+    var ids=['dayAlert','yxDGProm','yxVisitContinue','cvPanel','yxGoalList'];
+    var found=ids.map(function(i){ return document.getElementById(i); }).filter(Boolean);
+    var steps=document.querySelector('.yxgEntrySteps');
+    if(!found.length&&!steps) return;
+    var box=document.createElement('details'); box.id='puMoreTop'; box.className='pu-more';
+    box.innerHTML='<summary>تفاصيل إضافية</summary>';
+    var inner=document.createElement('div'); inner.style.padding='0 14px 14px';
+    found.forEach(function(e){ inner.appendChild(e); });
+    if(steps) inner.appendChild(steps);
+    box.appendChild(inner);
+    var save=document.getElementById('fourSave');
+    if(save&&save.parentNode) save.parentNode.insertBefore(box, save.nextSibling); else det.appendChild(box);
+  }
   function extras(){
-    labels();
+    labels(); collapse();
     var det=document.getElementById('detCard'); if(!det||document.querySelector('.pu-more')) return;
     var lot=document.getElementById('fourLot'); var notes=det.querySelector('.fourNotes');
     if(!lot&&!notes) return;
