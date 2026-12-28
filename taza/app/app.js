@@ -320,7 +320,7 @@ function bindSearch(){
   const v=q.value.trim().toLowerCase(),box=$('#hits');if(!box)return;
   if(!v){box.innerHTML='';return}
   const hits=ITEMS.filter(i=>i.name.toLowerCase().includes(v)||i.sku.includes(v)||i.bar.includes(v)).slice(0,5);
-  box.innerHTML=hits.length?hits.map(i=>'<div class="card" style="padding:10px 12px;margin:8px 0"><div class="erow"><div><div class="t">'+esc(i.name)+'</div><div class="s">'+esc(i.sku)+'</div></div><span class="pill" data-pick="'+i.id+'">اختيار</span></div></div>').join(''):'<div class="card" style="padding:12px;margin:8px 0"><div class="t">ما لقيت صنف بهذا الاسم</div><div class="s" style="margin:4px 0 10px">إذا الصنف جديد سجّله ويروح للمشرف للاعتماد.</div><button class="pill g" data-act="newfromname" style="border:0">سجّل صنف جديد</button></div>';
+  box.innerHTML=hits.length?hits.map(i=>'<div class="card" style="padding:10px 12px;margin:8px 0"><div class="erow"><div><div class="t">'+esc(i.name)+'</div><div class="s">'+esc(i.sku)+'</div></div><span class="pill" data-pick="'+i.id+'">اختيار</span></div></div>').join(''):'<div class="card" style="padding:12px;margin:8px 0"><div class="t">'+((/^\d{8,14}$/.test(v))?'باركود غير مسجل':'ما لقيت صنف بهذا الاسم')+'</div><div class="s" style="margin:4px 0 10px">إذا الصنف جديد سجّله ويروح للمشرف للاعتماد.</div><button class="pill g" data-act="newfromname" style="border:0">سجّل صنف جديد</button></div>';
  });
  const ph=$('#ph');if(ph)ph.addEventListener('change',onPhotos);
 }
@@ -550,7 +550,7 @@ document.addEventListener('click',e=>{
   if(act==='nu'){ni.unit=a.getAttribute('data-nu');render();return}
   if(act==='newitem'){saveNewItem();return}
   if(act==='newfrombarcode'){ni.barcode=draft.unknown||'';ni.name='';location.hash='#/newitem';render();return}
-  if(act==='newfromname'){const qi=$('#q');ni.name=(qi&&qi.value||'').trim();ni.barcode='';location.hash='#/newitem';render();return}
+  if(act==='newfromname'){const qi=$('#q');const v=(qi&&qi.value||'').trim();const isBar=/^\d{8,14}$/.test(v);ni.barcode=isBar?v:'';ni.name=isBar?'':v;location.hash='#/newitem';render();return}
   if(act==='closesheet'){ui.sheet=false;render();return}
   if(act==='theme'){db.theme=db.theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',db.theme);persist();render();return}
   if(act==='update'){doUpdate();return}
