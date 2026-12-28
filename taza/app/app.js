@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.5 · 28 Dec';
+const KEY='taza.v1', VER='v0.6 · 28 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -37,7 +37,7 @@ function dateCheck(d,m,y){
  const dn=Number(d),mn=Number(m),yn=Number(y);
  if(!/^\d{1,2}$/.test(String(d))||!(dn>=1&&dn<=31))return{ok:false,msg:'اليوم لازم بين ١ و٣١'};
  if(!/^\d{1,2}$/.test(String(m))||!(mn>=1&&mn<=12))return{ok:false,msg:'الشهر لازم بين ١ و١٢'};
- if(!/^\d{4}$/.test(String(y))||!(yn>=2020&&yn<=2100))return{ok:false,msg:'السنة لازم ٤ أرقام بين ٢٠٢٠ و٢١٠٠'};
+ if(!/^\d{4}$/.test(String(y))||!(yn>=2020&&yn<=2029))return{ok:false,msg:'السنة لازم ٤ أرقام بين ٢٠٢٠ و٢٠٢٩'};
  const dt=new Date(yn,mn-1,dn);
  if(dt.getFullYear()!==yn||dt.getMonth()!==mn-1||dt.getDate()!==dn)return{ok:false,msg:'هذا التاريخ غير موجود (مثل ٣١ فبراير)'};
  return{ok:true,msg:''};
@@ -234,13 +234,22 @@ function bindDates(){
   err.textContent=chk.ok||chk.empty?'':chk.msg;
   err.style.color=chk.ok||chk.empty?'':'#b3261e';
  };
+ const go=el=>{ if(!el)return; try{el.focus();el.select()}catch(e){}
+  setTimeout(()=>{try{el.focus();el.select()}catch(e){}},30); };
  [d,m,y].forEach(el=>{
-  el.addEventListener('input',()=>{
+  el.addEventListener('input',e=>{
+   const del=e.inputType&&e.inputType.indexOf('delete')===0;
    el.value=el.value.replace(/[^0-9]/g,'');
    const lim=Number(el.getAttribute('maxlength'))||4;
    if(el.value.length>lim)el.value=el.value.slice(0,lim);
    if(el===d)draft.day=el.value;else if(el===m)draft.month=el.value;else draft.year=el.value;
    run();
+   if(del)return;
+   const v=el.value, full=v.length>=lim;
+   const single=(el===d&&Number(v)>=4)||(el===m&&Number(v)>=2);
+   if(el===d&&(full||(v.length===1&&single))){go(m);return}
+   if(el===m&&(full||(v.length===1&&single))){go(y);return}
+   if(el===y&&full){try{el.blur()}catch(e){}}
   });
   el.addEventListener('blur',run);
  });
