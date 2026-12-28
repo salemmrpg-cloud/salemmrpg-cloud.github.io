@@ -1,0 +1,119 @@
+/* Promoter UI — bento home + one-screen entry, applied on the promoter app only. */
+(function(){
+  'use strict';
+  var R=document.documentElement;
+  R.classList.add('pu');
+  function LS(k){ try{ return JSON.parse(localStorage.getItem('exp.'+k)||'null'); }catch(e){ return null; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function dayDiff(iso){ var t=new Date(String(iso||'')+'T00:00:00'); if(isNaN(t)) return null;
+    var n=new Date(); var today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    return Math.round((t-today)/864e5); }
+  function rows(){
+    var D=window.__YX_DEMO||{}; var list=Array.isArray(D.entries)?D.entries.slice():[];
+    return list.map(function(e){ return {sku:e.sku, m:e.m, c:e.c, exp:e.exp, ct:+e.ctn||0, t:e.t||'', desc:(function(){
+      var it=(D.items||[]).filter(function(a){ return String(a[1])===String(e.sku); })[0]; return it?it[2]:e.sku; })()}; });
+  }
+  function buckets(list){
+    var b={now:0,d30:0,d60:0,d90:0};
+    list.forEach(function(e){ var d=dayDiff(e.exp); if(d==null) return;
+      if(d<0) b.now++; else if(d<=30) b.d30++; else if(d<=60) b.d60++; else if(d<=90) b.d90++; });
+    return b;
+  }
+  function greeting(){ var h=new Date().getHours(); return h<12?'صباح الخير':(h<17?'مساء الخير':'مساء الخير'); }
+  function build(){
+    if(document.getElementById('puHome')) return;
+    var sec=document.createElement('section');
+    sec.id='puHome';
+    sec.innerHTML='<div class="pu-greet"><div><div class="pu-hi" id="puHi">صباح الخير</div>'
+      +'<div class="pu-name" id="puName">—</div></div>'
+      +'<button class="pu-chat" id="puChat" type="button" aria-label="الرسائل">💬</button></div>'
+      +'<div class="pu-hero"><div class="pu-cap">زيارتك الحالية</div>'
+      +'<div class="pu-store" id="puStore">اختر سوقك</div>'
+      +'<button class="pu-scan" id="puScan" type="button">امسح الباركود</button></div>'
+      +'<div class="pu-grid">'
+      +'<div class="pu-tile now"><b id="puNow">0</b><span>اسحب الحين</span><small>منتهي أو خطر</small></div>'
+      +'<div class="pu-tile d30"><b id="puD30">0</b><span>خلال 30 يوم</span><small>تحتاج متابعة</small></div>'
+      +'<div class="pu-tile"><b id="puD60">0</b><span>31 إلى 60 يوم</span><small></small></div>'
+      +'<div class="pu-tile"><b id="puD90">0</b><span>61 إلى 90 يوم</span><small></small></div>'
+      +'</div>'
+      +'<div class="pu-list"><h3>آخر إدخالاتك <bdi id="puTotal"></bdi></h3><div id="puRows"></div></div>';
+    var anchor=document.getElementById('subNav')||document.body.lastElementChild;
+    anchor.parentNode.insertBefore(sec,anchor);
+  }
+  function paint(){
+    var p=LS('empOk')||{}; var v=LS('visit')||{};
+    var nameEl=document.getElementById('puName'); if(nameEl) nameEl.textContent=p.name||'مروج';
+    var hi=document.getElementById('puHi'); if(hi) hi.textContent=greeting();
+    var st=document.getElementById('puStore');
+    if(st) st.textContent=(v&&v.market)?v.market:(p.city?('اختر سوقك · '+p.city):'اختر سوقك');
+    var list=rows(); var b=buckets(list);
+    var set=function(id,val){ var e=document.getElementById(id); if(e) e.textContent=val; };
+    set('puNow',b.now); set('puD30',b.d30); set('puD60',b.d60); set('puD90',b.d90);
+    set('puTotal', list.length? list.length+' إدخال':'');
+    var box=document.getElementById('puRows'); if(!box) return;
+    if(!list.length){ box.innerHTML='<div class="pu-empty">ما فيه إدخالات بعد.</div>'; return; }
+    var last=list.slice().sort(function(a,b2){ return String(b2.t).localeCompare(String(a.t)); }).slice(0,3);
+    box.innerHTML=last.map(function(e){
+      var d=dayDiff(e.exp); var ok=(d!=null&&d>=90);
+      return '<div class="pu-row"><span class="pu-pill">'+(ok?'سليم':'قريب')+'</span>'
+        +'<div class="pu-it"><b>'+esc(e.desc)+'</b><span>'+esc(e.c||'')+' · '+esc(e.ct)+' · '+esc(e.exp||'')+'</span></div></div>';
+    }).join('');
+  }
+  function showHome(on){
+    R.classList.toggle('pu-home', !!on);
+    var nav=document.getElementById('puTabHome'); if(nav){ nav.classList.toggle('on',!!on); }
+    if(on){ ['tabEntry','tabMine'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); paint(); }
+  }
+  function clickTab(id){ showHome(false); var b=document.getElementById(id); if(b) b.click(); }
+  function nav(){
+    var sub=document.getElementById('subNav'); if(!sub||document.getElementById('puTabHome')) return;
+    var home=document.createElement('button');
+    home.id='puTabHome'; home.type='button'; home.className='tab';
+    home.innerHTML='<span>🏠</span><span>الرئيسية</span>';
+    home.addEventListener('click',function(){ showHome(true); });
+    sub.insertBefore(home, sub.firstChild);
+    // keep only: home, entry, mine in the bar (chat lives in the header)
+    Array.prototype.forEach.call(sub.children,function(el){
+      if(el.id==='puTabHome'||el.id==='tabEntry'||el.id==='tabMine') return;
+      el.classList.add('hidden'); el.style.display='none';
+    });
+    var chat=document.getElementById('puChat');
+    if(chat) chat.addEventListener('click',function(){
+      showHome(false);
+      var t=Array.prototype.filter.call(sub.children,function(el){ return /الرسائل/.test(el.textContent||''); })[0];
+      if(t){ t.style.display=''; t.click(); }
+    });
+    var scan=document.getElementById('puScan');
+    if(scan) scan.addEventListener('click',function(){ clickTab('tabEntry'); });
+    Array.prototype.forEach.call(sub.querySelectorAll('#tabEntry,#tabMine'),function(el){
+      el.addEventListener('click',function(){ showHome(false); });
+    });
+  }
+  function extras(){
+    var det=document.getElementById('detCard'); if(!det||document.querySelector('.pu-more')) return;
+    var lot=document.getElementById('fourLot'); var notes=det.querySelector('.fourNotes');
+    if(!lot&&!notes) return;
+    var d=document.createElement('details'); d.className='pu-more';
+    d.innerHTML='<summary>تفاصيل إضافية</summary>';
+    var inner=document.createElement('div'); inner.style.padding='0 14px 14px';
+    if(lot) inner.appendChild(lot); if(notes) inner.appendChild(notes);
+    d.appendChild(inner);
+    var save=document.getElementById('fourSave');
+    if(save&&save.parentNode) save.parentNode.insertBefore(d, save); else det.appendChild(d);
+    var back=document.createElement('a'); back.className='pu-back'; back.href='#'; back.textContent='رجوع للرئيسية';
+    back.addEventListener('click',function(ev){ ev.preventDefault(); showHome(true); });
+    if(d.parentNode) d.parentNode.insertBefore(back, d.nextSibling);
+  }
+  function tick(){
+    build(); nav(); extras();
+    if(LS('empOk')) { if(!R.classList.contains('pu-home') && !R.dataset.puTab){ showHome(true); } }
+    else { R.classList.remove('pu-home'); }
+    paint();
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target && ev.target.closest ? ev.target.closest('#tabEntry,#tabMine') : null;
+    if(t) R.dataset.puTab='1';
+  },true);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick); else tick();
+  setInterval(tick,1200);
+})();
