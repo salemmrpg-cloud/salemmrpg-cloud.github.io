@@ -61,7 +61,9 @@
     },
     checkSup:function(){ return {name:'مشرف تجريبي', region:'all'}; },
     me:function(){ return {ok:true, role:'promoter', name:'مروج أ', emp:'1001', city:'مكة', sup:'مشرف ١', region:'sa'}; },
-    login:function(){ return {ok:true, token:'demo-token', role:'supervisor', name:'مشرف تجريبي', region:'sa', exp:Date.now()+12*36e5}; },
+    login:function(b){ var id=String((b&&(b.p_identifier||b.id||b.emp))||''); var numeric=/^\d+$/.test(id);
+      if(numeric) return {ok:true, token:'demo-prom', role:'promoter', name:'مروج أ', region:'sa', exp:Date.now()+12*36e5};
+      return {ok:true, token:'demo-sup', role:'supervisor', name:'مشرف تجريبي', region:'sa', exp:Date.now()+12*36e5}; },
     ping:function(){ return {ok:true}; },
     codeInfo:function(){ return {ok:true, demo:true}; },
     emptyList:function(){ return []; },
