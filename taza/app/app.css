@@ -258,3 +258,9 @@ html[data-theme="dark"] .heroMe .bar{background:#22304f}
 .tb{position:relative}
 .tb .dot{position:absolute;top:7px;left:9px;width:8px;height:8px;border-radius:50%;background:#d33;border:2px solid #fff}
 html[data-theme="dark"] .tb .dot{border-color:#182031}
+
+/* ---- v1.6: register an unlisted item ---- */
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .chip.on{background:#2c3d61;border-color:#2c3d61;color:#fff}
+.unk{border-color:#f0d9a8;background:#fdf8ec}
+html[data-theme="dark"] .unk{background:#2a2214;border-color:#43351d}

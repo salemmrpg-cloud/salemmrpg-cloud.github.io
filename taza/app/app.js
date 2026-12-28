@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v1.5 · 29 Dec';
+const KEY='taza.v1', VER='v1.6 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -51,8 +51,9 @@ const item=id=>ITEMS.find(i=>i.id===id)||{name:'—',sku:''};
 const myEntries=()=>db.entries.slice().sort((a,b)=>b.at-a.at);
 const todayEntries=()=>myEntries().filter(e=>e.day===riyadhToday());
 function toast(t){const el=$('#toast span');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
-let draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
+let draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[],unknown:''};
 let ui={drawer:false,sheet:false,cam:null,mfr:null,stream:null,rankPreview:false};
+let ni={barcode:'',name:'',unit:'كرتون'};
 
 function msgBtn(){return '<button class="tb" data-go="#/messages">💬'+(db.msgsRead?'':'<i class="dot"></i>')+'</button>'}
 function topbar(extra){
@@ -163,6 +164,7 @@ function entryView(){
  +'<div class="scanbox"><div class="sbTitle">امسح الباركود</div><div class="sbSub">أو اكتب الاسم أو الكود</div>'
  +'<div class="chips" style="justify-content:center;margin-top:10px"><button class="chip" data-act="cam">📷 الكاميرا</button><button class="chip" data-act="gallery">🖼 من الصور</button><button class="chip" data-act="scan">⌨ كتابة</button></div></div>'
  +'<input id="q" placeholder="اكتب اسم الصنف أو الكود" value=""><div id="hits"></div>'
+ +(draft.unknown?'<div class="card unk"><div class="erow" style="border:0;padding:0"><div><div class="t">باركود غير مسجل</div><div class="s">'+esc(draft.unknown)+'</div></div><button class="pill g" data-act="newfrombarcode" style="border:0">سجّل صنف جديد</button></div></div>':'')
  +'<div class="itemcard'+(sel?'':' dim')+'"><div class="ic-lbl">الصنف</div><div class="ic-name">'+(sel?esc(sel.name):'لم تحدد الصنف بعد')+'</div>'+(sel?'<div class="ic-sub">'+esc(sel.sku)+' · '+esc(sel.bar)+'</div>':'')+'</div>'
  +'<div class="datecard"><div class="dc-h">تاريخ الانتهاء</div><div class="row3">'
  +'<div class="col"><input id="d-day" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="يوم" value="'+esc(draft.day)+'" style="text-align:center"></div>'
@@ -200,8 +202,10 @@ function simple(title,body){
  +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'+dock('home')+drawer()+marketSheet()+'</div>';
 }
 function requestView(){
- const list=db.requests.map(r=>'<div class="erow"><div><div class="t">'+esc(r.name)+'</div><div class="s">'+esc(r.at)+'</div></div><span class="pill a">بانتظار الإدارة</span></div>').join('');
- return simple('طلب صنف جديد','<div class="card"><label>اسم الصنف</label><input id="rname" placeholder="مثال: نسكافيه جولد ٢٠٠جم"><label>الباركود (اختياري)</label><input id="rbar" inputmode="numeric" placeholder=""><div class="btns"><button class="b1" data-act="req">إرسال الطلب</button></div></div><div class="card">'+(list||'<div class="empty">ما فيه طلبات</div>')+'</div>');
+ db.requests=db.requests||[];
+ const list=db.requests.map(r=>'<div class="erow"><div style="min-width:0"><div class="t">'+esc(r.name||'—')+'</div><div class="s">'+esc(r.barcode||'')+(r.unit?' · '+esc(r.unit):'')+(r.pcs?' · '+ar(r.pcs)+' بالكرتون':'')+(r.size?' · '+ar(r.size)+' '+esc(r.su||''):'')+'</div><div class="s">'+esc(r.at||'')+'</div></div><span class="pill a">'+esc(r.status||'بانتظار المشرف')+'</span></div>').join('');
+ return simple('طلبات الأصناف','<div class="card"><div class="erow" style="border:0;padding:0"><div><div class="t">صنف غير مسجل؟</div><div class="s">امسح الباركود واكتب بياناته، ويروح للمشرف للاعتماد.</div></div><button class="pill g" data-go="#/newitem" style="border:0">سجّل صنف</button></div></div>'
+  +'<div class="card">'+(list||'<div class="empty">ما فيه طلبات بعد</div>')+'</div>');
 }
 function messagesView(){
  if(!db.msgsRead){db.msgsRead=true;persist()}
@@ -267,6 +271,7 @@ function render(){
  if(!u){app.innerHTML=loginView();return}
  if(r==='/entry'){app.innerHTML=entryView();bindSearch();bindDates();return}
  if(r==='/entries'){app.innerHTML=entriesView();return}
+ if(r==='/newitem'){app.innerHTML=newItemView();return}
  if(r==='/request'){app.innerHTML=requestView();return}
  if(r==='/messages'){app.innerHTML=messagesView();return}
  if(r==='/targets'){app.innerHTML=targetsView();return}
@@ -315,7 +320,7 @@ function bindSearch(){
   const v=q.value.trim().toLowerCase(),box=$('#hits');if(!box)return;
   if(!v){box.innerHTML='';return}
   const hits=ITEMS.filter(i=>i.name.toLowerCase().includes(v)||i.sku.includes(v)||i.bar.includes(v)).slice(0,5);
-  box.innerHTML=hits.length?hits.map(i=>'<div class="card" style="padding:10px 12px;margin:8px 0"><div class="erow"><div><div class="t">'+esc(i.name)+'</div><div class="s">'+esc(i.sku)+'</div></div><span class="pill" data-pick="'+i.id+'">اختيار</span></div></div>').join(''):'<div class="empty">ما لقيت صنف بهذا الاسم</div>';
+  box.innerHTML=hits.length?hits.map(i=>'<div class="card" style="padding:10px 12px;margin:8px 0"><div class="erow"><div><div class="t">'+esc(i.name)+'</div><div class="s">'+esc(i.sku)+'</div></div><span class="pill" data-pick="'+i.id+'">اختيار</span></div></div>').join(''):'<div class="card" style="padding:12px;margin:8px 0"><div class="t">ما لقيت صنف بهذا الاسم</div><div class="s" style="margin:4px 0 10px">إذا الصنف جديد سجّله ويروح للمشرف للاعتماد.</div><button class="pill g" data-act="newfromname" style="border:0">سجّل صنف جديد</button></div>';
  });
  const ph=$('#ph');if(ph)ph.addEventListener('change',onPhotos);
 }
@@ -417,9 +422,51 @@ function matchCode(raw){
 }
 function onCode(raw){
  const hit=matchCode(raw);
- if(hit){draft.itemId=hit.id;render();toast('انقرأ: '+hit.name);return true}
- toast('باركود غير مسجل: '+raw);
+ if(hit){draft.itemId=hit.id;draft.unknown='';render();toast('انقرأ: '+hit.name);return true}
+ const c=String(raw||'').replace(/\D/g,'');
+ if(!c){toast('ما انقرأ باركود صحيح');return false}
+ draft.unknown=c;render();
+ toast('باركود غير مسجل: '+c+' — تقدر تسجّله كصنف جديد');
  return false;
+}
+function newItemView(){
+ const u=['حبة','أوتر','كرتون'];
+ return '<div class="app"><div class="hd"><div><div class="nm">صنف جديد</div><div class="hi">يُراجع من المشرف قبل ما يظهر في الأصناف</div></div>'+topbar()+'</div>'
+  +'<div class="note">الاسم بالإنجليزي فقط: البراند + المنتج + النوع أو النكهة، بدون الحجم وبدون رموز.</div>'
+  +'<div class="datecard"><label>الباركود (من العلبة)</label><input id="nb" inputmode="numeric" maxlength="14" placeholder="امسحه أو اكتبه" value="'+esc(ni.barcode)+'">'
+  +'<label>الوحدة اللي عليها الباركود</label><div class="chips">'+u.map(x=>'<button class="chip'+(ni.unit===x?' on':'')+'" data-nu="'+x+'">'+x+'</button>').join('')+'</div>'
+  +'<label>الاسم بالإنجليزي</label><input id="nn" placeholder="NESTLE CERELAC WHEAT" value="'+esc(ni.name)+'" autocomplete="off" spellcheck="false">'
+  +'<label>قطع في الكرتون</label><input id="np" inputmode="numeric" maxlength="3" placeholder="12">'
+  +'<label>حجم الوحدة</label><div class="row3"><div class="col"><input id="ns" inputmode="decimal" placeholder="900" style="text-align:center"></div>'
+  +'<div class="col"><select id="nsu"><option>جم</option><option>مل</option></select></div></div>'
+  +'<div class="err" id="nerr"></div></div>'
+  +'<div class="btns"><button class="b1" data-act="newitem">سجّل كصنف جديد</button></div>'
+  +'<button class="backlink" data-go="#/entry">رجوع للإدخال</button>'
+  +dock('entry')+drawer()+marketSheet()+'</div>';
+}
+function saveNewItem(){
+ const bar=String(($('#nb')||{}).value||''), nm=String(($('#nn')||{}).value||''), pcs=String(($('#np')||{}).value||''), size=String(($('#ns')||{}).value||''), su=(($('#nsu')||{}).value||'جم');
+ const er=$('#nerr');
+ const fail=m=>{if(er){er.textContent=m;er.style.color='#b3261e'}toast(m)};
+ const digits=bar.replace(/\D/g,'');
+ if(digits.length<8||digits.length>14)return fail('الباركود لازم من ٨ إلى ١٤ رقم');
+ if(ITEMS.some(i=>i.bar===digits||i.bar.slice(-13)===digits.slice(-13)))return fail('هذا الباركود مسجل من قبل');
+ if((db.requests||[]).some(r=>r.barcode===digits))return fail('سبق أرسلت هذا الباركود — بانتظار المشرف');
+ const name=nm.trim().replace(/\s+/g,' ');
+ if(!name)return fail('اكتب اسم الصنف بالإنجليزي');
+ if(/[\u0600-\u06FF]/.test(name))return fail('الاسم بالإنجليزي فقط — بدون عربي');
+ if(!/^[A-Za-z0-9 .&'\-]+$/.test(name))return fail('الاسم بحروف إنجليزية وأرقام فقط — بدون رموز');
+ if(/\d+\s*[x×*]\s*\d+/i.test(name)||/\d+\s*(g|ml|kg|l|جم|مل)\b/i.test(name))return fail('لا تكتب الحجم في الاسم — له خانة تحت');
+ if(name.replace(/[^A-Za-z]/g,'').length<6)return fail('الاسم قصير — اكتب البراند والمنتج والنوع');
+ const p=Number(pcs);if(!(p>=1&&p<=999))return fail('قطع الكرتون من ١ إلى ٩٩٩');
+ const sz=Number(size);if(!(sz>0&&sz<=100000))return fail('اكتب حجم الوحدة');
+ db.requests=db.requests||[];
+ db.requests.unshift({id:'r'+Date.now(),name:name.toUpperCase(),barcode:digits,unit:ni.unit,pcs:p,size:sz,su:su,at:'اليوم',status:'بانتظار المشرف'});
+ persist();
+ ni={barcode:'',name:'',unit:'كرتون'};
+ draft.unknown='';
+ location.hash='#/request';render();
+ toast('أُرسل للاعتماد');
 }
 function openScanner(){
  const old=document.getElementById('scanov');if(old)old.remove();
@@ -500,6 +547,10 @@ document.addEventListener('click',e=>{
   if(act==='closedrawer'){ui.drawer=false;render();return}
   if(act==='market'){ui.sheet=true;render();return}
   if(act==='rankpreview'){ui.rankPreview=!ui.rankPreview;render();return}
+  if(act==='nu'){ni.unit=a.getAttribute('data-nu');render();return}
+  if(act==='newitem'){saveNewItem();return}
+  if(act==='newfrombarcode'){ni.barcode=draft.unknown||'';ni.name='';location.hash='#/newitem';render();return}
+  if(act==='newfromname'){const qi=$('#q');ni.name=(qi&&qi.value||'').trim();ni.barcode='';location.hash='#/newitem';render();return}
   if(act==='closesheet'){ui.sheet=false;render();return}
   if(act==='theme'){db.theme=db.theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',db.theme);persist();render();return}
   if(act==='update'){doUpdate();return}
@@ -557,7 +608,7 @@ function saveEntry(){
  persist();
  stopCam();
  const keepMk=db.marketId;
- draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
+ draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[],unknown:''};
  render();toast('انحفظ');
 }
 if(!db.msgs.some(m=>m.kind==='rank')){db.msgs.unshift(rankMsg());db.msgsRead=false;persist()}
