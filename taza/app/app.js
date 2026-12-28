@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.4 · 28 Dec';
+const KEY='taza.v1', VER='v0.5 · 28 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -32,6 +32,16 @@ function greet(){const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',
 function riyadhToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function daysLeft(d){const a=new Date(d+'T00:00:00+03:00'),b=new Date(riyadhToday()+'T00:00:00+03:00');return Math.round((a-b)/86400000)}
 function statusOf(d){const n=daysLeft(d);if(n<0)return{t:'منتهي',c:'r'};if(n<=30)return{t:'٠–٣٠ يوم',c:'r'};if(n<=60)return{t:'٣١–٦٠ يوم',c:'a'};if(n<=90)return{t:'٦١–٩٠ يوم',c:'g'};return{t:'سليم',c:'g'}}
+function dateCheck(d,m,y){
+ if(d===''||m===''||y==='')return{ok:false,msg:'أكمل اليوم والشهر والسنة',empty:true};
+ const dn=Number(d),mn=Number(m),yn=Number(y);
+ if(!/^\d{1,2}$/.test(String(d))||!(dn>=1&&dn<=31))return{ok:false,msg:'اليوم لازم بين ١ و٣١'};
+ if(!/^\d{1,2}$/.test(String(m))||!(mn>=1&&mn<=12))return{ok:false,msg:'الشهر لازم بين ١ و١٢'};
+ if(!/^\d{4}$/.test(String(y))||!(yn>=2020&&yn<=2100))return{ok:false,msg:'السنة لازم ٤ أرقام بين ٢٠٢٠ و٢١٠٠'};
+ const dt=new Date(yn,mn-1,dn);
+ if(dt.getFullYear()!==yn||dt.getMonth()!==mn-1||dt.getDate()!==dn)return{ok:false,msg:'هذا التاريخ غير موجود (مثل ٣١ فبراير)'};
+ return{ok:true,msg:''};
+}
 function bucketOf(d){const n=daysLeft(d);if(n<0)return'now';if(n<=30)return'b30';if(n<=60)return'b60';if(n<=90)return'b90';return'ok'}
 const BUCKETS={now:{t:'اسحب الحين',c:'t-now'},b30:{t:'خلال ٣٠ يوم',c:'t-30'},b60:{t:'٣١–٦٠ يوم',c:'t-60'},b90:{t:'٦١–٩٠ يوم',c:'t-90'}};
 function fmtDate(d){if(!d)return'';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
@@ -150,9 +160,10 @@ function entryView(){
  +'<div class="camnote">الكاميرا تقرأ الباركود مباشرة، وتقدر تختار صورة فيها باركود.</div></div>'
  +'<label>الصنف</label><input id="q" placeholder="اكتب اسم الصنف أو الكود" value=""><div id="hits"></div>'+found
  +'<label>تاريخ الانتهاء</label><div class="row">'
- +'<div class="col"><div class="cap">يوم</div><input id="d-day" inputmode="numeric" placeholder="يوم" value="'+esc(draft.day)+'" style="text-align:center"></div>'
- +'<div class="col"><div class="cap">شهر</div><input id="d-month" inputmode="numeric" placeholder="شهر" value="'+esc(draft.month)+'" style="text-align:center"></div>'
- +'<div class="col"><div class="cap">سنة</div><input id="d-year" inputmode="numeric" placeholder="سنة" value="'+esc(draft.year)+'" style="text-align:center"></div></div>'
+ +'<div class="col"><div class="cap">يوم</div><input id="d-day" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="يوم" value="'+esc(draft.day)+'" style="text-align:center"></div>'
+ +'<div class="col"><div class="cap">شهر</div><input id="d-month" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="شهر" value="'+esc(draft.month)+'" style="text-align:center"></div>'
+ +'<div class="col"><div class="cap">سنة</div><input id="d-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="سنة" value="'+esc(draft.year)+'" style="text-align:center"></div></div>'
+ +'<div class="err" id="derr"></div>'
  +'<div class="chips"><button class="chip" data-add="1">بعد شهر</button><button class="chip" data-add="3">بعد ٣ أشهر</button><button class="chip" data-add="6">بعد ٦ أشهر</button></div>'
  +'<label>الكمية</label><div class="row">'
  +'<div class="col"><div class="cap">حبة</div><div class="val">'+ar(q.pc)+'</div><div class="ops"><button data-q="pc" data-d="1">+</button><button data-q="pc" data-d="-1">−</button></div></div>'
@@ -204,7 +215,7 @@ function heroesView(){
 function render(){
  const u=user(),r=(location.hash||'').replace('#','')||'/';
  if(!u){app.innerHTML=loginView();return}
- if(r==='/entry'){app.innerHTML=entryView();bindSearch();return}
+ if(r==='/entry'){app.innerHTML=entryView();bindSearch();bindDates();return}
  if(r==='/entries'){app.innerHTML=entriesView();return}
  if(r==='/request'){app.innerHTML=requestView();return}
  if(r==='/messages'){app.innerHTML=messagesView();return}
@@ -214,6 +225,25 @@ function render(){
  if(r.indexOf('/bucket/')===0){app.innerHTML=bucketView(r.split('/')[2]);return}
  if(r==='/items'){app.innerHTML=itemsView();return}
  app.innerHTML=homeView();
+}
+function bindDates(){
+ const d=$('#d-day'),m=$('#d-month'),y=$('#d-year'),err=$('#derr');
+ if(!d||!m||!y||!err)return;
+ const run=()=>{
+  const chk=dateCheck(d.value.trim(),m.value.trim(),y.value.trim());
+  err.textContent=chk.ok||chk.empty?'':chk.msg;
+  err.style.color=chk.ok||chk.empty?'':'#b3261e';
+ };
+ [d,m,y].forEach(el=>{
+  el.addEventListener('input',()=>{
+   el.value=el.value.replace(/[^0-9]/g,'');
+   const lim=Number(el.getAttribute('maxlength'))||4;
+   if(el.value.length>lim)el.value=el.value.slice(0,lim);
+   run();
+  });
+  el.addEventListener('blur',run);
+ });
+ run();
 }
 function bindSearch(){
  const q=$('#q');if(!q)return;
@@ -389,8 +419,9 @@ function saveEntry(){
  const day=($('#d-day')||{}).value,mon=($('#d-month')||{}).value,yr=($('#d-year')||{}).value;
  draft.place=($('#place')||{}).value||draft.place;draft.notes=($('#notes')||{}).value||'';draft.batch=($('#batch')||{}).value||'';
  if(!draft.itemId){toast('اختر الصنف أول');return}
+ const chk=dateCheck(String(day||'').trim(),String(mon||'').trim(),String(yr||'').trim());
+ if(!chk.ok){const er=$('#derr');if(er){er.textContent=chk.msg;er.style.color='#b3261e'}toast(chk.msg);return}
  const d=Number(day),m=Number(mon),y=Number(yr);
- if(!(d>=1&&d<=31&&m>=1&&m<=12&&y>=2020&&y<=2100)){toast('تحقق من تاريخ الانتهاء');return}
  const q=draft.q;if(!(q.cs+q.ou+q.pc>0)){toast('أدخل كمية');return}
  const expiry=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
  const dup=db.entries.some(e=>e.itemId===draft.itemId&&e.expiry===expiry&&e.day===riyadhToday()&&e.marketId===db.marketId);
