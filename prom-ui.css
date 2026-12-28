@@ -83,3 +83,7 @@ html.pu #fourQuantity .qbox button[data-d="-1"]{order:3;width:100%;background:#e
   min-height:44px;border-radius:12px;font-size:20px;font-weight:700;border:0}
 /* pictured column order (right→left): حبة، أوتر، كرتون */
 html.pu #fourQuantity .qty.conceptMulti{display:flex;flex-direction:row-reverse;gap:8px}
+html.pu #fourQuantity .qty.conceptMulti{display:flex!important;flex-direction:row!important}
+html.pu #fourQuantity .qbox:has(#qPc){order:1}
+html.pu #fourQuantity .qbox:has(#qOu){order:2}
+html.pu #fourQuantity .qbox:has(#qCs){order:3}
