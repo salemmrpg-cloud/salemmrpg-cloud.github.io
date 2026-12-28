@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.7 · 29 Dec';
+const KEY='taza.v1', VER='v0.8 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
