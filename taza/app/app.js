@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.6 · 28 Dec';
+const KEY='taza.v1', VER='v0.7 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -179,6 +179,13 @@ function entryView(){
  +'<video id="camv" autoplay playsinline muted class="hide" style="width:100%;border-radius:14px;margin-top:10px"></video>'
  +dock('entry')+drawer()+marketSheet()+'</div>';
 }
+/* keep the page at phone size: block pinch-zoom and stray double-tap zoom */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+let _lastTap=0;
+document.addEventListener('touchend',e=>{const t=Date.now(),hit=e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea,label,summary');
+ if(t-_lastTap<320&&!hit){e.preventDefault()}
+ _lastTap=t},{passive:false});
+document.addEventListener('dblclick',e=>{if(!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))e.preventDefault()},{passive:false});
 let flt={market:'all',status:'all'};
 function entriesView(){
  const all=myEntries();
