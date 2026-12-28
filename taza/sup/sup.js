@@ -50,7 +50,7 @@ function greet(){const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',
 
 /* ---------- data ---------- */
 function seed(){
- const PAT=[-4,3,9,14,21,27,33,44,57,68,88,130,210];
+ const PAT=[9,21,33,44,57,68,88,130,210,-4,45,60,75];
  const counts={'1001':6,'1002':21,'1003':0,'1004':2,'1005':0};
  let entries=[],n=0;
  PROM0.forEach((p,pi)=>{
@@ -217,7 +217,11 @@ function caseSummary(){
 function homeView(){
  const es=allEntries(),t=riyadhToday(),cnt={now:0,b30:0,b60:0,b90:0,ok:0};
  es.forEach(e=>{const k=statusOf(e.expiry).k;cnt[k]=(cnt[k]||0)+1});
- const crit=es.filter(e=>daysLeft(e.expiry)<=30).sort((a,b)=>daysLeft(a.expiry)-daysLeft(b.expiry));
+ const seen={},crit=[];
+ es.filter(function(e){return daysLeft(e.expiry)<=30}).sort(function(a,b){return daysLeft(a.expiry)-daysLeft(b.expiry)}).forEach(function(e){
+  const k=e.itemId+'|'+e.marketId;
+  if(!seen[k]){seen[k]=1;crit.push(e)}
+ });
  const critRows=crit.slice(0,6).map(critRow).join('');
  const prows=PROMOTERS.filter(p=>p.active).map(p=>{
   const c=todayCount(p.emp);
@@ -531,8 +535,8 @@ function specialView(){
 
 /* ---------- filter sheet ---------- */
 function sel(id,label,opts,val){
- return '<label>'+label+'</label><select id="'+id+'"><option value="">الكل</option>'
- +opts.map(function(o){return '<option value="'+esc(o.v)+'"'+(val===o.v?' selected':'')+'>'+esc(o.t)+'</option>'}).join('')+'</select>';
+ return '<div><label>'+label+'</label><select id="'+id+'"><option value="">الكل</option>'
+ +opts.map(function(o){return '<option value="'+esc(o.v)+'"'+(val===o.v?' selected':'')+'>'+esc(o.t)+'</option>'}).join('')+'</select></div>';
 }
 function uniq(a){const o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o}
 function filterSheet(){
@@ -728,7 +732,6 @@ function render(){
  if(!db.session){app.innerHTML=loginView();return}
  const r=(location.hash||'#/home').replace(/^#\//,'').split('?')[0]||'home';
  app.innerHTML=(VIEWS[r]||homeView)();
- if(ui.sheet)app.insertAdjacentHTML('beforeend',sheetHost());
 }
 function act(name,el){
  switch(name){
