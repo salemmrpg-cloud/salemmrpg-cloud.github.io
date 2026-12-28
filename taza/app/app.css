@@ -113,3 +113,6 @@ html[data-theme="dark"] .chip{color:#dbe4f3}
 .thumbs .del{position:relative}
 .thumbs .del b{position:absolute;top:-6px;left:-6px;background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;display:grid;place-items:center}
 .camnote{font-size:11.5px;color:var(--mut);margin-top:6px}
+html[data-theme="dark"] .nm,html[data-theme="dark"] .sect h2,html[data-theme="dark"] .tile b,html[data-theme="dark"] .col .val,html[data-theme="dark"] .login h1,html[data-theme="dark"] .chip,html[data-theme="dark"] .drawer .dr{color:#e8eef8}
+html[data-theme="dark"] .erow .t{color:#e8eef8}
+html[data-theme="dark"] .hi,html[data-theme="dark"] .s,html[data-theme="dark"] .col .cap,html[data-theme="dark"] .tile span{color:#93a1b8}
