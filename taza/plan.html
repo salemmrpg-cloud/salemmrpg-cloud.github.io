@@ -9,14 +9,16 @@ html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);font-family:Cairo,system-ui,sans-serif;color:var(--ink);line-height:1.85}
 .wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
 .top{background:var(--navy);color:#fff;border-radius:20px;padding:20px 18px;margin-bottom:16px}
-.top h1{margin:0;font-size:22px}
+.top h1{margin:0;font-size:22px;color:#fff}
 .top p{margin:6px 0 0;color:#c9d3e6;font-size:13px}
 h1,h2{font-size:19px;margin:26px 0 10px;color:var(--navy)}
+.top h1{color:#fff!important}
 h3{font-size:16px;margin:18px 0 8px;color:var(--navy)}
 p,li{font-size:15px}
 blockquote{margin:0 0 14px;padding:12px 14px;background:#fff8e6;border-inline-start:4px solid #e8c45c;border-radius:12px;color:#6b5320;font-size:14px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin:10px 0 18px;font-size:14px}
-th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;word-break:normal;overflow-wrap:break-word;hyphens:none}
+th:first-child,td:first-child{width:26%}
 th{background:#f6f8fc;color:var(--navy);font-weight:700}
 tr:last-child td{border-bottom:0}
 code{background:#eef1f7;border-radius:6px;padding:1px 6px;font-size:12px;direction:ltr;display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -33,7 +35,7 @@ strong{color:var(--navy)}
 <p><strong>كيف نشتغل:</strong> ست مراحل كما طلبت، وفي نهاية كل مرحلة رابط تجربة أو صور، وننتظر موافقتك.</p>
 <table><thead><tr><th>المرحلة</th><th>المخرج</th><th>ما تراه أنت</th></tr></thead><tbody><tr><td>١ (هذه)</td><td>الخطة + رسم الشاشات + تصميم قاعدة البيانات</td><td>هذا المستند + صور الشاشات</td></tr><tr><td>٢</td><td>الدخول + صفحة المروج كاملة مع العمل بدون إنترنت</td><td>رابط تجربة ببيانات وهمية</td></tr><tr><td>٣</td><td>صفحة المشرف</td><td>رابط تجربة</td></tr><tr><td>٤</td><td>الإدارة والتقارير والتصدير</td><td>رابط تجربة</td></tr><tr><td>٥</td><td>نقل البيانات من التطبيق الحالي ومطابقة الأعداد</td><td>تقرير مطابقة: كل عدد قبل وبعد</td></tr><tr><td>٦</td><td>تجربة مع عدد قليل من المروجين ثم الإطلاق</td><td>شرح مبسط لكل دور</td></tr></tbody></table>
 <p><strong>التقنية (قراري، وأشرحه ببساطة):</strong> React + TypeScript + Vite + Tailwind، وتُبنى كتطبيق يُثبَّت على الشاشة الرئيسية ويعمل بدون إنترنت، ويحفظ في الجهاز ويرفع عند رجوع الاتصال بدون تكرار.</p>
-<p><strong>الاستضافة وقاعدة البيانات — قرار معلّق:</strong> البرومبت يقول Supabase و Cloudflare، وأنت اخترت جيت هب وما نستهلك بيانات. لهذا:</p>
+<p><strong>الاستضافة وقاعدة البيانات:</strong> نبني على حساب جيت هب ببيانات تجريبية محفوظة في الجهاز، ونقرر قاعدة البيانات قبل المرحلة ٥. لهذا:</p>
 <ul><li><strong>الآن:</strong> نبني على حساب جيت هب (نسخة تجريبية) ببيانات وهمية محفوظة في الجهاز. لا حساب سحابي، لا استهلاك، لا بيانات حقيقية.</li><li><strong>قبل المرحلة ٥ (نقل البيانات):</strong> نختار قاعدة البيانات. الدخول الحقيقي والصلاحيات على الخادم لا تعمل بدونها. سأعرض عليك خيارين بالتكلفة قبل ذلك الوقت.</li></ul>
 <h2>٢) رسم الشاشات</h{n}>
 <h3>أ) المروج (٦ شاشات)</h{n}>
@@ -53,9 +55,7 @@ strong{color:var(--navy)}
 <p><strong>النسخ الاحتياطي:</strong> نسخة يومية كاملة (ملف مضغوط محفوظ عندنا ونسخة عندك)، وخطوات الاسترجاع مكتوبة لك بخطوات مرقمة قبل الإطلاق.</p>
 <h2>٤) تعارضات مع التطبيق الحالي (أخبرك بها كما طلبت)</h{n}>
 <ol><li><strong>الاستضافة وقاعدة البيانات:</strong> البرومبت يقول Supabase + Cloudflare؛ أنت اخترت جيت هب. الحل المقترح أعلاه: نبني على جيت هب الآن، ونقرر قاعدة البيانات قبل نقل البيانات.</li><li><strong>الدخول:</strong> التطبيق الحالي يدخل المروج برقمه ورمز، والصلاحيات ليست مطبقة بالكامل على الخادم. البرومبت يطلب صلاحيات على الخادم وقاعدة البيانات وحد للمحاولات — هذا تحسين مطلوب، ويحتاج قاعدة البيانات.</li><li><strong>حدود الحالات:</strong> التطبيق الحالي يستخدم نفس الحدود (٠ / ٣٠ / ٦٠ / ٩٠) — لا تعارض.</li><li><strong>الاسم:</strong> البرومبت يقول الاسم YCheck X، وأنت طلبت اسم تجربة TaZa. سأستخدم TaZa في النسخة التجريبية، والهوية (الشعار والألوان والنص «المتابعة صح... تفرق») تبقى كما في ملفات الشعار الحالية.</li><li><strong>الشعارات:</strong> البرومبت يطلب ملفي الشعار. الملفان موجودان في كود التطبيق الحالي وسأستخدمهما كما هما، ولن أرسم بديلاً.</li></ol>
-<h2>٥) سؤال واحد، مع اقتراحي</h{n}>
-<p><strong>متى نحتاج قاعدة البيانات؟</strong></p>
-<p>اقتراحي: نكمل المرحلتين ٢ و٣ ببيانات تجريبية محفوظة في الجهاز (بدون أي حساب سحابي وبدون استهلاك)، ونختار قاعدة البيانات قبل المرحلة ٥ فقط، لأنها لحظة نقل بياناتك الحقيقية. بهذا تشوف الشكل والاستخدام قبل أي التزام أو تكلفة.</p>
-<p>هل نمشي بهذا؟</p>
+<h2>٥) سؤال واحد، مع اقتراحي</h2>
+<p><strong>الصنف نفسه يتكرر في نفس السوق بتشغيلة ثانية — كيف نحسبه؟</strong><br>اقتراحي: كل تشغيلة تُحفظ سطرًا مستقلًا (تاريخ انتهاء وكمية خاصة بها)، وحالة السوق تتبع أقرب تاريخ انتهاء بين تشغيلاته، وننبّه إذا تكررت نفس التشغيلة في نفس الزيارة.<br>هل هذا هو المطلوب، أم تفضّل أن يبقى لكل صنف سطر واحد في السوق يتحدث في كل مرة؟</p>
 <div class="foot">نسخة تجريبية — لا بيانات حقيقية · rpg</div>
 </div></body></html>
