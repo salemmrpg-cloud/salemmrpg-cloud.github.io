@@ -36,7 +36,7 @@ const myEntries=()=>db.entries.slice().sort((a,b)=>b.at-a.at);
 const todayEntries=()=>myEntries().filter(e=>e.day===riyadhToday());
 function toast(t){const el=$('#toast span');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
 let draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
-let ui={drawer:false,sheet:false,cam:null};
+let ui={drawer:false,sheet:false,cam:null,reader:null,stream:null};
 
 function topbar(extra){
  return '<div class="topbar">'+(extra||'')+'<button class="tb" data-act="drawer">☰</button></div>';
@@ -194,20 +194,37 @@ function matchCode(raw){
 async function startCam(){
  if(!window.ZXing){toast('قارئ الباركود ما حمّل — اضغط تحديث التطبيق');return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة — استخدم «من الصور»');return}
- const v=$('#camv');if(!v)return;v.classList.remove('hide');
+ const v=$('#camv');if(!v)return;
+ v.setAttribute('playsinline','true');v.setAttribute('webkit-playsinline','true');v.muted=true;v.autoplay=true;
  try{
-  ui.reader=zxReader();
-  await ui.reader.decodeFromVideoDevice(undefined,v,(res,err)=>{
-   if(res&&res.getText){const raw=res.getText(),hit=matchCode(raw);stopCam();
+  ui.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+ }catch(err){
+  const n=(err&&err.name)||'';
+  toast(n==='NotAllowedError'?'ما سُمح بالكاميرا — اسمح لها من إعدادات المتصفح':'ما قدرت أفتح الكاميرا ('+(n||'خطأ')+')');
+  return;
+ }
+ v.srcObject=ui.stream;v.classList.remove('hide');
+ try{await v.play()}catch(e){}
+ ui.reader=zxReader();
+ let n=0;
+ ui.cam=setInterval(async()=>{
+  n++;
+  if(n>120){stopCam();toast('ما لقيت باركود — قرّب الكاميرا أو استخدم «من الصور»');return}
+  try{
+   const res=await ui.reader.decodeFromVideoElement(v);
+   if(res&&res.getText){
+    const raw=res.getText(),hit=matchCode(raw);stopCam();
     if(hit){draft.itemId=hit.id;render();toast('انقرأ: '+hit.name)}
     else{toast('باركود غير مسجل: '+raw)}
    }
-  });
- }catch(e){toast('ما قدرت أفتح الكاميرا — تحقق من الإذن');v.classList.add('hide')}
+  }catch(e){}
+ },400);
 }
 function stopCam(){
+ if(ui.cam){clearInterval(ui.cam);ui.cam=null}
  if(ui.reader){try{ui.reader.reset()}catch(e){} ui.reader=null}
- const v=$('#camv');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.classList.add('hide')}
+ if(ui.stream){try{ui.stream.getTracks().forEach(t=>t.stop())}catch(e){} ui.stream=null}
+ const v=$('#camv');if(v){v.srcObject=null;v.classList.add('hide')}
 }
 function decodePhoto(dataUrl){
  if(!window.ZXing)return;
