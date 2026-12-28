@@ -4,6 +4,8 @@
   var R=document.documentElement;
   R.classList.add('pu');
   function LS(k){ try{ return JSON.parse(localStorage.getItem('exp.'+k)||'null'); }catch(e){ return null; } }
+  function loggedIn(){ try{ return !!(localStorage.getItem('exp.emp')||localStorage.getItem('exp.visit')); }catch(e){ return false; } }
+  function promoName(){ var m=(document.body.innerText||'').match(/أهلاً\s+([^\n]+)/); if(m) return m[1].trim(); var p=LS('empOk')||{}; return p.name||'مروج'; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function dayDiff(iso){ var t=new Date(String(iso||'')+'T00:00:00'); if(isNaN(t)) return null;
     var n=new Date(); var today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -42,7 +44,7 @@
   }
   function paint(){
     var p=LS('empOk')||{}; var v=LS('visit')||{};
-    var nameEl=document.getElementById('puName'); if(nameEl) nameEl.textContent=p.name||'مروج';
+    var nameEl=document.getElementById('puName'); if(nameEl) nameEl.textContent=promoName();
     var hi=document.getElementById('puHi'); if(hi) hi.textContent=greeting();
     var st=document.getElementById('puStore');
     if(st) st.textContent=(v&&v.market)?v.market:(p.city?('اختر سوقك · '+p.city):'اختر سوقك');
@@ -66,7 +68,8 @@
   }
   function clickTab(id){ showHome(false); var b=document.getElementById(id); if(b) b.click(); }
   function nav(){
-    var sub=document.getElementById('subNav'); if(!sub||document.getElementById('puTabHome')) return;
+    var sub=document.querySelector('nav.yxgDock')||document.getElementById('subNav'); if(!sub) return;
+    if(document.getElementById('puTabHome')){ Array.prototype.forEach.call(sub.children,function(el){ if(el.id!=='puTabHome'&&el.id!=='tabEntry'&&el.id!=='tabMine'){ el.classList.add('hidden'); el.style.display='none'; } }); return; }
     var home=document.createElement('button');
     home.id='puTabHome'; home.type='button'; home.className='tab';
     home.innerHTML='<span>🏠</span><span>الرئيسية</span>';
@@ -89,7 +92,16 @@
       el.addEventListener('click',function(){ showHome(false); });
     });
   }
+  function labels(){
+    var save=document.querySelector('#yxSaveActions .btn');
+    if(save && save.textContent.trim()!=='حفظ ومسح التالي'){ save.textContent='حفظ ومسح التالي'; }
+    var man=document.getElementById('fourManual');
+    if(man && man.textContent.trim()!=='امسح الباركود أو اكتب الاسم أو الكود'){
+      man.textContent='امسح الباركود أو اكتب الاسم أو الكود';
+    }
+  }
   function extras(){
+    labels();
     var det=document.getElementById('detCard'); if(!det||document.querySelector('.pu-more')) return;
     var lot=document.getElementById('fourLot'); var notes=det.querySelector('.fourNotes');
     if(!lot&&!notes) return;
@@ -106,7 +118,7 @@
   }
   function tick(){
     build(); nav(); extras();
-    if(LS('empOk')) { if(!R.classList.contains('pu-home') && !R.dataset.puTab){ showHome(true); } }
+    if(loggedIn()) { if(!R.classList.contains('pu-home') && !R.dataset.puTab){ showHome(true); } }
     else { R.classList.remove('pu-home'); }
     paint();
   }
