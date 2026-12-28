@@ -32,6 +32,7 @@
       return {m:m, c:cityOf[m]||'مكة', ch:'سلسلة '+(1+(i%4)), s:D.sups.length?D.sups[i%D.sups.length]:'مشرف ١', cu:m};
     });
   })();
+  var VA={};
   var MYMK=MKT.slice(0,3).map(function(x){return x.m;});
   var ITEMIX={}; D.items.forEach(function(a){ ITEMIX[String(a[1])]=a; });
   function itemOf(sku){ var a=ITEMIX[String(sku)]; return a?{cat:a[0],sku:a[1],desc:a[2],ar:a[6]}:null; }
@@ -60,7 +61,7 @@
     y_msg_inbox:'msgInbox', y_msg_targets:'msgTargets', y_msg_send:'msgSend', y_msg_unread:'msgUnread', y_msg_read:'msgRead',
     y_follow_up:'followUp', y_fu_list:'fuList', y_change_log:'changeLog', yx_admin_watch:'adminWatch', y_req_list:'listReqs',
     y_market_reqs:'listMarketReqs', y_sup_ping:'ping', yx_unified_login:'login', y_sup_pw_login:'login', y_sup_device_login:'login',
-    y_claim:'login', y_check_emp:'login', yx_goal_mine:'goalMine', yx_market_before:'marketBefore',
+    y_claim:'login', y_check_emp:'login', yx_goal_mine:'goalMine', yx_va_start:'vaStart', yx_va_own:'vaOwn', yx_market_before:'marketBefore',
     y_market_history:'marketHistory', yx_market_expiry_alert_60:'expiry60', y_sup_code_get:'codeInfo', y_prom_code_get:'codeInfo', y_sp_list:'emptyList', y_sp_team:'emptyList'
   };
   var LAST_ROLE=(location.pathname.indexOf('/sup')===0)?'supervisor':'promoter';
@@ -78,6 +79,8 @@
     login:function(){ var sup=(LAST_ROLE==='supervisor');
       return sup ? {ok:true, token:'demo-token', role:'supervisor', name:'مشرف تجريبي', region:'sa', exp:Date.now()+12*36e5}
                  : {ok:true, token:'demo-token', role:'promoter', name:'مروج أ', emp:'1001', code:'demo', city:(MKT[0]||{}).c, sup:(MKT[0]||{}).s, mk:MYMK, cov:[], region:'sa', exp:Date.now()+12*36e5}; },
+    vaStart:function(b){ var m=(b&&b.meta)||{}; if(m.id) VA[m.id]={digest:m.digest||'', total:D.items.length}; return {ok:true, id:m.id||''}; },
+    vaOwn:function(b){ var k=(b&&b.k)||''; var v=VA[k]||{}; return {id:k, digest:v.digest||'', total:v.total||D.items.length, checked:[]}; },
     goalMine:function(b){ return {market:(b&&b.mname)||'', day:todayISO(), count:2, goal:6}; },
     marketBefore:function(){ return D.items.slice(0,40).map(function(a){ return String(a[1]); }); },
     marketHistory:function(){ return D.entries.slice(0,30).map(function(e){ return {sku:e.sku, desc:(itemOf(e.sku)||{}).desc||e.sku, ar:(itemOf(e.sku)||{}).ar||'', exp:e.exp, expiry:e.exp, cs:+e.ctn||0, ou:+e.pkt||0, pc:+e.pcs||0}; }); },
