@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v1.0 · 29 Dec';
+const KEY='taza.v1', VER='v1.1 · 29 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -179,6 +179,36 @@ function entryView(){
  +'<video id="camv" autoplay playsinline muted class="hide" style="width:100%;border-radius:14px;margin-top:10px"></video>'
  +dock('entry')+drawer()+marketSheet()+'</div>';
 }
+let flt={market:'all',status:'all'};
+function entriesView(){
+ const all=myEntries();
+ const list=all.filter(e=>(flt.market==='all'||e.marketId===flt.market)&&(flt.status==='all'||bucketOf(e.expiry)===flt.status));
+ const head='<div class="hd"><div><div class="hi">إجمالي '+ar(all.length)+' · معروض '+ar(list.length)+'</div><div class="nm">إدخالاتي</div></div>'+topbar()+'</div>';
+ const mchips='<div class="fchips"><button class="fchip '+(flt.market==='all'?'on':'')+'" data-fm="all">كل الأسواق</button>'+MARKETS.map(m=>'<button class="fchip '+(flt.market===m.id?'on':'')+'" data-fm="'+m.id+'">'+esc(m.name)+'</button>').join('')+'</div>';
+ const schips='<div class="fchips"><button class="fchip '+(flt.status==='all'?'on':'')+'" data-fs="all">كل الحالات</button>'+Object.keys(BUCKETS).map(k=>'<button class="fchip '+(flt.status===k?'on':'')+'" data-fs="'+k+'">'+BUCKETS[k].t+'</button>').join('')+'<button class="fchip '+(flt.status==='ok'?'on':'')+'" data-fs="ok">سليم</button></div>';
+ const rows=list.length?list.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry),wd=db.withdrawals.some(w=>w.entryId===e.id);
+  return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(e.marketName||'')+' · '+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون '+ar(e.q.ou)+' أوتر '+ar(e.q.pc)+' حبة</div>'
+   +(wd?'<div class="s">مسحوب</div>':'<button class="wd" data-wd="'+e.id+'">تسجيل سحب</button>')+'</div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
+  :'<div class="empty">ما فيه إدخالات بهذا الفلتر</div>';
+ return '<div class="app">'+head+mchips+schips+'<div class="card">'+rows+'</div>'+dock('entries')+drawer()+'</div>';
+}
+function simple(title,body){
+ return '<div class="app"><div class="hd"><div><div class="hi">القائمة</div><div class="nm">'+esc(title)+'</div></div>'+topbar()+'</div>'+body
+ +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'+dock('home')+drawer()+marketSheet()+'</div>';
+}
+function requestView(){
+ const list=db.requests.map(r=>'<div class="erow"><div><div class="t">'+esc(r.name)+'</div><div class="s">'+esc(r.at)+'</div></div><span class="pill a">بانتظار الإدارة</span></div>').join('');
+ return simple('طلب صنف جديد','<div class="card"><label>اسم الصنف</label><input id="rname" placeholder="مثال: نسكافيه جولد ٢٠٠جم"><label>الباركود (اختياري)</label><input id="rbar" inputmode="numeric" placeholder=""><div class="btns"><button class="b1" data-act="req">إرسال الطلب</button></div></div><div class="card">'+(list||'<div class="empty">ما فيه طلبات</div>')+'</div>');
+}
+function messagesView(){
+ const rows=db.msgs.map(m=>'<div class="erow"><div><div class="t">'+esc(m.from)+'</div><div class="s">'+esc(m.body)+'</div></div><span class="pill">'+esc(m.at)+'</span></div>').join('');
+ return simple('الرسائل','<div class="card">'+(rows||'<div class="empty">ما فيه رسائل</div>')+'</div>');
+}
+function targetsView(){
+ const te=todayEntries().length,p=Math.min(100,Math.round(te/Math.max(1,user().goal)*100));
+ return simple('أهدافي','<div class="card"><div class="erow"><div class="t">هدف اليوم</div><span class="pill '+(p>=100?'g':'a')+'">'+ar(te)+' / '+ar(user().goal)+'</span></div><div class="erow"><div class="t">نسبة الإنجاز</div><span class="pill">'+ar(p)+'٪</span></div></div>');
+}
+
 const HEROES=[
  {n:'خالد العمري',s:96,e:214},
  {n:'ماجد الشهري',s:88,e:196},
