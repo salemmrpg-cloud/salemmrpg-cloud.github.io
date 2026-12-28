@@ -93,7 +93,11 @@
   var orig=window.fetch?window.fetch.bind(window):null;
   window.fetch=function(input,init){
     var url=(typeof input==='string')?input:(input&&input.url)||'';
-    if(url.indexOf(ORIGIN)!==0) return orig?orig(input,init):Promise.reject(new Error('offline: demo build'));
+    if(url.indexOf(ORIGIN)!==0){
+      if(/^(data|blob):/.test(url)) return orig?orig(input,init):Promise.resolve(ok({}));
+      /* nothing else may leave the page: answer locally so the app never thinks it is offline */
+      return Promise.resolve(ok({}));
+    }
     var m=url.match(/\/rest\/v1\/rpc\/([A-Za-z0-9_]+)/), action=m?m[1]:'';
     var body={}; try{ body=(init&&init.body)?JSON.parse(init.body):{}; }catch(e){}
     var key=action.replace(/^y_/,'').replace(/_([a-z])/g,function(_,c){return c.toUpperCase();});
