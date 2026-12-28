@@ -116,3 +116,7 @@ html[data-theme="dark"] .chip{color:#dbe4f3}
 html[data-theme="dark"] .nm,html[data-theme="dark"] .sect h2,html[data-theme="dark"] .tile b,html[data-theme="dark"] .col .val,html[data-theme="dark"] .login h1,html[data-theme="dark"] .chip,html[data-theme="dark"] .drawer .dr{color:#e8eef8}
 html[data-theme="dark"] .erow .t{color:#e8eef8}
 html[data-theme="dark"] .hi,html[data-theme="dark"] .s,html[data-theme="dark"] .col .cap,html[data-theme="dark"] .tile span{color:#93a1b8}
+html[data-theme="dark"] .dock button{color:#93a1b8}
+html[data-theme="dark"] .dock button.on{color:#e8eef8}
+html[data-theme="dark"] details.more summary{color:#e8eef8}
+html[data-theme="dark"] .erow .s,html[data-theme="dark"] .visit .lbl{color:#93a1b8}

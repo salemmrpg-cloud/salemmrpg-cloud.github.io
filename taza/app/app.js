@@ -96,7 +96,7 @@ function entryView(){
  return '<div class="app"><div class="hd"><div><div class="hi">إدخال جديد</div><div class="nm">'+esc(curMarket().name)+'</div></div>'+topbar()+'</div>'
  +'<div class="scanbox"><span class="big">▣</span>امسح الباركود أو اكتب الاسم أو الكود'
  +'<div class="chips" style="margin-top:10px"><button class="chip" data-act="cam">📷 الكاميرا</button><button class="chip" data-act="gallery">🖼 من الصور</button><button class="chip" data-act="scan">⌨ كتابة</button></div>'
- +'<div class="camnote">على آيفون: الكاميرا تفتح الصورة فقط، والمسح التلقائي غير مدعوم — استخدم «من الصور» أو اكتب الكود.</div></div>'
+ +'<div class="camnote">الكاميرا تقرأ الباركود مباشرة، وتقدر تختار صورة فيها باركود.</div></div>'
  +'<label>الصنف</label><input id="q" placeholder="اكتب اسم الصنف أو الكود" value=""><div id="hits"></div>'+found
  +'<label>تاريخ الانتهاء</label><div class="row">'
  +'<div class="col"><div class="cap">يوم</div><input id="d-day" inputmode="numeric" placeholder="يوم" value="'+esc(draft.day)+'" style="text-align:center"></div>'
@@ -174,32 +174,55 @@ function onPhotos(e){
     const mx=900,sc=Math.min(1,mx/Math.max(img.width,img.height)),cv=document.createElement('canvas');
     cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    draft.photos.push(cv.toDataURL('image/jpeg',.7));render();
+    const du=cv.toDataURL('image/jpeg',.7);draft.photos.push(du);render();decodePhoto(du);
   };img.src=rd.result};
   rd.readAsDataURL(f);
  });
  e.target.value='';
 }
-async function startCam(){
- if(!('BarcodeDetector' in window)){toast('المسح التلقائي غير مدعوم على هذا المتصفح — استخدم «من الصور» أو اكتب الكود');return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة في هذا المتصفح');return}
- try{
-  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  const v=$('#camv');v.classList.remove('hide');v.srcObject=st;await v.play();
-  const det=new window.BarcodeDetector({formats:['ean_13','ean_8','code_128','qr_code','upc_a','upc_e']});
-  let n=0;
-  ui.cam=setInterval(async()=>{
-   n++;if(n>60){stopCam();toast('ما قدرت أقرأ باركود — جرّب «من الصور» أو اكتب الكود');return}
-   try{const codes=await det.detect(v);
-    if(codes&&codes.length){const raw=codes[0].rawValue||'';const hit=ITEMS.find(i=>i.bar===raw||i.sku===raw);
-     stopCam();
-     if(hit){draft.itemId=hit.id;render();toast('انقرأ: '+hit.name)}
-     else{toast('باركود غير مسجل: '+raw)}
-    }}catch(_){}
-  },400);
- }catch(err){toast('ما قدرت أفتح الكاميرا — تحقق من الإذن')}
+function zxReader(){
+ const hints=new Map();
+ hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.QR_CODE]);
+ hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+ return new ZXing.BrowserMultiFormatReader(hints,300);
 }
-function stopCam(){if(ui.cam){clearInterval(ui.cam);ui.cam=null}const v=$('#camv');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.classList.add('hide')}}
+function matchCode(raw){
+ const c=String(raw||'').replace(/\D/g,'');
+ if(!c)return null;
+ return ITEMS.find(i=>i.bar===c||i.sku===c||i.bar.slice(-13)===c.slice(-13)||i.sku===c.slice(-7))||null;
+}
+async function startCam(){
+ if(!window.ZXing){toast('قارئ الباركود ما حمّل — اضغط تحديث التطبيق');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة — استخدم «من الصور»');return}
+ const v=$('#camv');if(!v)return;v.classList.remove('hide');
+ try{
+  ui.reader=zxReader();
+  await ui.reader.decodeFromVideoDevice(undefined,v,(res,err)=>{
+   if(res&&res.getText){const raw=res.getText(),hit=matchCode(raw);stopCam();
+    if(hit){draft.itemId=hit.id;render();toast('انقرأ: '+hit.name)}
+    else{toast('باركود غير مسجل: '+raw)}
+   }
+  });
+ }catch(e){toast('ما قدرت أفتح الكاميرا — تحقق من الإذن');v.classList.add('hide')}
+}
+function stopCam(){
+ if(ui.reader){try{ui.reader.reset()}catch(e){} ui.reader=null}
+ const v=$('#camv');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.classList.add('hide')}
+}
+function decodePhoto(dataUrl){
+ if(!window.ZXing)return;
+ const im=new Image();
+ im.onload=()=>{try{
+  const r=zxReader();
+  r.decodeFromImageElement(im).then(res=>{
+   const hit=matchCode(res.getText());
+   if(hit){draft.itemId=hit.id;render();toast('انقرأ من الصورة: '+hit.name)}
+   else toast('باركود غير مسجل في الصورة');
+   try{r.reset()}catch(e){}
+  }).catch(()=>{try{r.reset()}catch(e){}});
+ }catch(e){}};
+ im.src=dataUrl;
+}
 async function doUpdate(){
  toast('جاري التحقق من التحديث…');
  try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}
