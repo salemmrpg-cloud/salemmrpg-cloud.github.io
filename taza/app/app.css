@@ -130,3 +130,25 @@ html[data-theme="dark"] .erow .s,html[data-theme="dark"] .visit .lbl{color:#93a1
 .scanov .bar button{background:#fff;color:#16233a;border:0;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700}
 .scanov .top{position:absolute;inset-inline:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
 .scanov .top span{color:#fff;font-size:13px}
+/* ---- markets + buckets ---- */
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .nm2{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .sub{font-size:11.5px;color:var(--mut)}
+.mrow button{border:0;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.mrow .go{background:var(--green);color:#fff}
+.mrow .end{background:#fdeae8;color:var(--red)}
+.mrow .cur{background:#eef2f8;color:var(--navy)}
+html[data-theme="dark"] .mrow .cur{background:#22304f;color:#dfe7f5}
+.tile.t-now b{color:var(--red)}
+.tile.t-30 b{color:#b26a00}
+.tile.t-60 b{color:#0e8f5a}
+.tile.t-90 b{color:var(--navy)}
+html[data-theme="dark"] .tile.t-90 b{color:#cfe0ff}
+.tile{cursor:pointer}
+.fchips{display:flex;gap:6px;overflow:auto;padding-bottom:4px;margin:6px 0 10px}
+.fchip{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:7px 12px;font-size:12.5px;white-space:nowrap}
+.fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .fchip{color:#dfe7f5}
+html[data-theme="dark"] .fchip.on{background:#2c3d61;border-color:#2c3d61}
+.wd{font-size:11.5px;color:var(--red);background:none;border:0;padding:0;margin-top:4px}

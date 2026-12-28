@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const KEY='taza.v1', VER='v0.3 · 28 Dec';
+const KEY='taza.v1', VER='v0.4 · 28 Dec';
 const USERS=[{emp:'1001',name:'سليم الحربي',role:'promoter',markets:['m1','m2','m3'],goal:12}];
 const MARKETS=[{id:'m1',name:'بنده الرحاب',city:'جدة'},{id:'m2',name:'كارفور السلامة',city:'جدة'},{id:'m3',name:'الدانوب الحمراء',city:'جدة'}];
 const ITEMS=[
@@ -14,11 +14,13 @@ const ITEMS=[
  {id:'i8',sku:'12409803',bar:'6281007031325',name:'مياه نستله 4×6',cs:4,ou:6,pc:6}
 ];
 const MSGS=[{from:'المشرف',body:'تذكير: رفع إدخالات سوق ٢ قبل نهاية الدوام.',at:'اليوم ١٤:٢٠'},{from:'الإدارة',body:'تحديث أسعار نسكافيه يبدأ الأحد.',at:'أمس ١٨:٠٥'}];
-function seed(){return {entries:[],session:null,requests:[],msgs:MSGS.slice(),theme:'light',marketId:'m1'}}
+function seed(){return {entries:[],session:null,requests:[],msgs:MSGS.slice(),theme:'light',marketId:'m1',visit:null,withdrawals:[]}}
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
 if(!db||!db.entries){db=seed();persist()}
 if(!db.theme)db.theme='light';
 if(!db.marketId)db.marketId='m1';
+if(db.visit===undefined)db.visit=null;
+if(!db.withdrawals)db.withdrawals=[];
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('مساحة الجهاز امتلأت — احذف صور قديمة')}}
 document.documentElement.setAttribute('data-theme',db.theme);
 const $=s=>document.querySelector(s), app=$('#app');
@@ -30,6 +32,8 @@ function greet(){const h=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',
 function riyadhToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function daysLeft(d){const a=new Date(d+'T00:00:00+03:00'),b=new Date(riyadhToday()+'T00:00:00+03:00');return Math.round((a-b)/86400000)}
 function statusOf(d){const n=daysLeft(d);if(n<0)return{t:'منتهي',c:'r'};if(n<=30)return{t:'٠–٣٠ يوم',c:'r'};if(n<=60)return{t:'٣١–٦٠ يوم',c:'a'};if(n<=90)return{t:'٦١–٩٠ يوم',c:'g'};return{t:'سليم',c:'g'}}
+function bucketOf(d){const n=daysLeft(d);if(n<0)return'now';if(n<=30)return'b30';if(n<=60)return'b60';if(n<=90)return'b90';return'ok'}
+const BUCKETS={now:{t:'اسحب الحين',c:'t-now'},b30:{t:'خلال ٣٠ يوم',c:'t-30'},b60:{t:'٣١–٦٠ يوم',c:'t-60'},b90:{t:'٦١–٩٠ يوم',c:'t-90'}};
 function fmtDate(d){if(!d)return'';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 const item=id=>ITEMS.find(i=>i.id===id)||{name:'—',sku:''};
 const myEntries=()=>db.entries.slice().sort((a,b)=>b.at-a.at);
@@ -52,7 +56,8 @@ function drawer(){
  return '<div class="scrim '+(ui.drawer?'on':'')+'" data-act="closedrawer"></div>'
  +'<div class="drawer '+(ui.drawer?'on':'')+'">'
  +'<h3>'+esc(user()?user().name:'TaZa')+'</h3><div class="ver">TaZa · '+VER+'</div>'
- +'<div class="dr" data-act="market"><div class="lead"><span class="em">🏬</span>السوق الحالي: '+esc(curMarket().name)+'</div><span class="pill">تغيير</span></div>'
+ +'<div class="dr" data-go="#/markets"><div class="lead"><span class="em">🏬</span>أسواقي والزيارات</div><span class="pill">فتح</span></div>'
+ +'<div class="dr" data-go="#/items"><div class="lead"><span class="em">📦</span>أصناف السوق</div><span class="pill">فتح</span></div>'
  +'<div class="dr" data-act="theme"><div class="lead"><span class="em">🌙</span>الوضع الليلي</div><span class="sw '+(db.theme==='dark'?'on':'')+'"></span></div>'
  +'<div class="dr" data-act="update"><div class="lead"><span class="em">⟳</span>تحديث التطبيق</div><span class="pill">'+VER.split(' · ')[0]+'</span></div>'
  +'<div class="dr" data-go="#/request"><div class="lead"><span class="em">➕</span>طلب صنف جديد</div><span class="pill">فتح</span></div>'
@@ -76,17 +81,63 @@ function loginView(msg){
  +'<p class="sub" style="text-align:center;margin-top:14px">'+VER+'</p></div></div>';
 }
 function homeView(){
- const te=todayEntries(),uniq=new Set(te.map(e=>e.itemId)).size,last=myEntries().slice(0,4);
+ const te=todayEntries(),last=myEntries().slice(0,4);
+ const cnt={now:0,b30:0,b60:0,b90:0};
+ myEntries().forEach(e=>{const k=bucketOf(e.expiry);if(cnt[k]!==undefined)cnt[k]++});
+ const tile=(k)=>'<div class="tile '+BUCKETS[k].c+'" data-go="#/bucket/'+k+'"><b>'+ar(cnt[k])+'</b><span>'+BUCKETS[k].t+'</span></div>';
  const rows=last.length?last.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry);
   return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون · '+esc(e.marketName||'')+'</div></div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
   :'<div class="empty">ما فيه إدخالات بعد — ابدأ من زر «إدخال»</div>';
+ const v=db.visit;
  return '<div class="app"><div class="hd"><div><div class="hi">'+greet()+'</div><div class="nm">'+esc(user().name)+'</div></div>'
  +topbar('<button class="tb" data-go="#/messages">💬</button>')+'</div>'
- +'<div class="card visit" data-act="market"><div><div class="lbl">السوق الحالي</div><div class="mk">'+esc(curMarket().name)+'</div></div><button class="btn-scan" data-go="#/entry">امسح الباركود</button></div>'
- +'<div class="tiles"><div class="tile"><b>'+ar(te.length)+'</b><span>إدخالات اليوم</span></div><div class="tile"><b>'+ar(uniq)+'</b><span>أصناف</span></div>'
- +'<div class="tile"><b>'+ar(user().markets.length)+'</b><span>أسواقي</span></div><div class="tile"><b>'+ar(user().goal)+'</b><span>الهدف</span></div></div>'
+ +'<div class="card visit" data-go="#/markets"><div><div class="lbl">'+(v?'زيارة مفتوحة · '+ar(Math.max(0,Math.round((Date.now()-v.startedAt)/60000)))+' دقيقة':'السوق الحالي')+'</div><div class="mk">'+esc(curMarket().name)+'</div></div><button class="btn-scan" data-go="#/entry">امسح الباركود</button></div>'
+ +'<div class="tiles">'+tile('now')+tile('b30')+tile('b60')+tile('b90')+'</div>'
  +'<div class="sect"><h2>آخر إدخالاتك</h2><a href="#/entries" data-go="#/entries">الكل</a></div><div class="card">'+rows+'</div>'
  +dock('home')+drawer()+marketSheet()+'</div>';
+}
+function marketsView(){
+ const v=db.visit;
+ const rows=MARKETS.map(m=>{
+  const mine=db.entries.filter(e=>e.marketId===m.id).length;
+  const open=v&&v.marketId===m.id;
+  const btn=open?'<button class="end" data-act="endvisit">إنهاء الزيارة</button>'
+   :'<button class="go" data-start="'+m.id+'">ابدأ الزيارة</button>';
+  return '<div class="mrow"><div><div class="nm2">'+esc(m.name)+'</div><div class="sub">'+esc(m.city)+' · '+ar(mine)+' إدخال'+(open?' · مفتوحة الآن':'')+'</div></div>'+btn+'</div>';
+ }).join('');
+ const reqs=db.requests.filter(r=>r.kind==='market-add'||r.kind==='market-change')
+  .map(r=>'<div class="erow"><div><div class="t">'+esc(r.name)+'</div><div class="s">'+esc(r.at)+'</div></div><span class="pill a">بانتظار المشرف</span></div>').join('');
+ return '<div class="app"><div class="hd"><div><div class="hi">أسواقي</div><div class="nm">اختيار السوق والزيارة</div></div>'+topbar()+'</div>'
+ +'<div class="card">'+rows+'</div>'
+ +'<div class="sect"><h2>طلب سوق</h2></div>'
+ +'<div class="card"><label>اسم السوق</label><input id="msname" placeholder="مثال: بنده الأندلس">'
+ +'<div class="chips" style="grid-template-columns:1fr 1fr"><button class="chip" data-act="reqadd">طلب إضافة سوق</button><button class="chip" data-act="reqchange">طلب تغيير سوق</button></div></div>'
+ +'<div class="card">'+(reqs||'<div class="empty">ما فيه طلبات أسواق</div>')+'</div>'
+ +'<div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
+ +dock('home')+drawer()+marketSheet()+'</div>';
+}
+function bucketView(k){
+ const b=BUCKETS[k]||BUCKETS.b30;
+ const list=myEntries().filter(e=>bucketOf(e.expiry)===k);
+ const rows=list.length?list.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry);
+  return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(e.marketName||'')+' · '+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون</div></div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
+  :'<div class="empty">ما فيه أصناف في هذه الحالة</div>';
+ return '<div class="app"><div class="hd"><div><div class="hi">'+ar(list.length)+' صنف</div><div class="nm">'+b.t+'</div></div>'+topbar()+'</div>'
+ +'<div class="card">'+rows+'</div><div class="btns"><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
+ +dock('home')+drawer()+'</div>';
+}
+function itemsView(){
+ const mk=curMarket();
+ const today=db.entries.filter(e=>e.marketId===mk.id&&e.day===riyadhToday());
+ const doneIds=new Set(today.map(e=>e.itemId));
+ const done=today.length?today.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry);
+   return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون</div></div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join(''):'<div class="empty">ما دخلت شي في هذا السوق اليوم</div>';
+ const rest=ITEMS.filter(i=>!doneIds.has(i.id)).map(i=>'<div class="erow"><div><div class="t">'+esc(i.name)+'</div><div class="s">'+esc(i.sku)+'</div></div><span class="pill" data-pick2="'+i.id+'">إدخال</span></div>').join('');
+ return '<div class="app"><div class="hd"><div><div class="hi">'+esc(mk.name)+'</div><div class="nm">أصناف السوق</div></div>'+topbar()+'</div>'
+ +'<div class="sect"><h2>المدخل اليوم ('+ar(today.length)+')</h2></div><div class="card">'+done+'</div>'
+ +'<div class="sect"><h2>الباقي ('+ar(ITEMS.length-doneIds.size)+')</h2></div><div class="card">'+rest+'</div>'
+ +'<div class="btns"><button class="b1" data-go="#/entry">إدخال صنف</button><button class="b2" data-go="#/home">رجوع للرئيسية</button></div>'
+ +dock('home')+drawer()+'</div>';
 }
 function entryView(){
  const sel=draft.itemId?item(draft.itemId):null;
@@ -117,13 +168,18 @@ function entryView(){
  +'<video id="camv" autoplay playsinline muted class="hide" style="width:100%;border-radius:14px;margin-top:10px"></video>'
  +dock('entry')+drawer()+marketSheet()+'</div>';
 }
+let flt={market:'all',status:'all'};
 function entriesView(){
- const list=myEntries();
- const head='<div class="hd"><div><div class="hi">إجمالي '+ar(list.length)+'</div><div class="nm">إدخالاتي</div></div>'+topbar()+'</div>';
- if(!list.length)return '<div class="app">'+head+'<div class="card"><div class="empty">ما فيه إدخالات بعد</div></div>'+dock('entries')+drawer()+'</div>';
- const rows=list.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry),ph=e.photos&&e.photos.length?'<img src="'+e.photos[0]+'" style="width:44px;height:44px;object-fit:cover;border-radius:8px;margin-left:8px">':'';
-  return '<div class="erow"><div style="display:flex;align-items:center">'+ph+'<div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(e.marketName||'')+' · '+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون '+ar(e.q.ou)+' أوتر '+ar(e.q.pc)+' حبة</div></div></div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('');
- return '<div class="app">'+head+'<div class="card">'+rows+'</div>'+dock('entries')+drawer()+marketSheet()+'</div>';
+ const all=myEntries();
+ const list=all.filter(e=>(flt.market==='all'||e.marketId===flt.market)&&(flt.status==='all'||bucketOf(e.expiry)===flt.status));
+ const head='<div class="hd"><div><div class="hi">إجمالي '+ar(all.length)+' · معروض '+ar(list.length)+'</div><div class="nm">إدخالاتي</div></div>'+topbar()+'</div>';
+ const mchips='<div class="fchips"><button class="fchip '+(flt.market==='all'?'on':'')+'" data-fm="all">كل الأسواق</button>'+MARKETS.map(m=>'<button class="fchip '+(flt.market===m.id?'on':'')+'" data-fm="'+m.id+'">'+esc(m.name)+'</button>').join('')+'</div>';
+ const schips='<div class="fchips"><button class="fchip '+(flt.status==='all'?'on':'')+'" data-fs="all">كل الحالات</button>'+Object.keys(BUCKETS).map(k=>'<button class="fchip '+(flt.status===k?'on':'')+'" data-fs="'+k+'">'+BUCKETS[k].t+'</button>').join('')+'<button class="fchip '+(flt.status==='ok'?'on':'')+'" data-fs="ok">سليم</button></div>';
+ const rows=list.length?list.map(e=>{const it=item(e.itemId),st=statusOf(e.expiry),wd=db.withdrawals.some(w=>w.entryId===e.id);
+  return '<div class="erow"><div><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(e.marketName||'')+' · '+esc(fmtDate(e.expiry))+' · '+ar(e.q.cs)+' كرتون '+ar(e.q.ou)+' أوتر '+ar(e.q.pc)+' حبة</div>'
+   +(wd?'<div class="s">مسحوب</div>':'<button class="wd" data-wd="'+e.id+'">تسجيل سحب</button>')+'</div><span class="pill '+st.c+'">'+st.t+'</span></div>'}).join('')
+  :'<div class="empty">ما فيه إدخالات بهذا الفلتر</div>';
+ return '<div class="app">'+head+mchips+schips+'<div class="card">'+rows+'</div>'+dock('entries')+drawer()+'</div>';
 }
 function simple(title,body){
  return '<div class="app"><div class="hd"><div><div class="hi">القائمة</div><div class="nm">'+esc(title)+'</div></div>'+topbar()+'</div>'+body
@@ -154,6 +210,9 @@ function render(){
  if(r==='/messages'){app.innerHTML=messagesView();return}
  if(r==='/targets'){app.innerHTML=targetsView();return}
  if(r==='/heroes'){app.innerHTML=heroesView();return}
+ if(r==='/markets'){app.innerHTML=marketsView();return}
+ if(r.indexOf('/bucket/')===0){app.innerHTML=bucketView(r.split('/')[2]);return}
+ if(r==='/items'){app.innerHTML=itemsView();return}
  app.innerHTML=homeView();
 }
 function bindSearch(){
@@ -300,8 +359,21 @@ document.addEventListener('click',e=>{
   if(act==='gallery'){const ph=$('#ph');if(ph)ph.click();return}
   if(act==='save'){saveEntry();return}
   if(act==='req'){const n=($('#rname').value||'').trim();if(!n){toast('اكتب اسم الصنف');return}
-   db.requests.unshift({name:n,at:'الآن'});persist();render();toast('أُرسل الطلب (تجريبي)');return}
+   db.requests.unshift({kind:'item',name:n,at:'الآن'});persist();render();toast('أُرسل الطلب (تجريبي)');return}
+  if(act==='endvisit'){db.visit=null;persist();render();toast('انتهت الزيارة');return}
+  if(act==='reqadd'||act==='reqchange'){const n=($('#msname').value||'').trim();if(!n){toast('اكتب اسم السوق');return}
+   db.requests.unshift({kind:act==='reqadd'?'market-add':'market-change',name:n,at:'الآن'});persist();render();toast('أُرسل الطلب للمشرف');return}
  }
+ const st2=e.target.closest('[data-start]');
+ if(st2){const id=st2.getAttribute('data-start');db.marketId=id;db.visit={marketId:id,startedAt:Date.now()};persist();render();toast('بدأت الزيارة: '+curMarket().name);return}
+ const fm=e.target.closest('[data-fm]');
+ if(fm){flt.market=fm.getAttribute('data-fm');render();return}
+ const fs2=e.target.closest('[data-fs]');
+ if(fs2){flt.status=fs2.getAttribute('data-fs');render();return}
+ const wd=e.target.closest('[data-wd]');
+ if(wd){const id=wd.getAttribute('data-wd');if(!db.withdrawals.some(w=>w.entryId===id)){db.withdrawals.push({entryId:id,at:Date.now()});persist()}render();toast('سُجّل السحب');return}
+ const p2=e.target.closest('[data-pick2]');
+ if(p2){draft.itemId=p2.getAttribute('data-pick2');draft.q={cs:0,ou:0,pc:0};location.hash='#/entry';render();return}
  const mk=e.target.closest('[data-market]');
  if(mk){db.marketId=mk.getAttribute('data-market');ui.sheet=false;persist();render();toast('السوق: '+curMarket().name);return}
  const am=e.target.closest('[data-add]');
