@@ -5,6 +5,16 @@
   R.classList.add('pu');
   function LS(k){ try{ return JSON.parse(localStorage.getItem('exp.'+k)||'null'); }catch(e){ return null; } }
   function loggedIn(){ try{ return !!(localStorage.getItem('exp.emp')||localStorage.getItem('exp.visit')); }catch(e){ return false; } }
+  var nameAsked=false;
+  function askName(){
+    if(nameAsked) return; nameAsked=true;
+    try{
+      fetch('https://demo.ycheck.local/rest/v1/rpc/y_me',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({tok:'demo-token'})}).then(function(r){return r.json();}).then(function(p){
+          if(p&&p.name){ try{ localStorage.setItem('pu.name',p.name); }catch(e){} paint(); }
+        }).catch(function(){});
+    }catch(e){}
+  }
   function promoName(){
     try{ var m=(document.body.innerText||'').match(/أهلاً\s+([^\n]+)/); if(m&&m[1]&&m[1].trim()){ localStorage.setItem('pu.name',m[1].trim()); return m[1].trim(); } }catch(e){}
     var v=LS('visit')||{}; if(v&&v.promoter) return v.promoter;
@@ -50,7 +60,9 @@
   }
   function paint(){
     var p=LS('empOk')||{}; var v=LS('visit')||{};
-    var nameEl=document.getElementById('puName'); if(nameEl) nameEl.textContent=promoName();
+    var nm=promoName();
+    var nameEl=document.getElementById('puName'); if(nameEl) nameEl.textContent=nm;
+    if(nm==='مروج') askName();
     var hi=document.getElementById('puHi'); if(hi) hi.textContent=greeting();
     var st=document.getElementById('puStore');
     if(st) st.textContent=(v&&v.market)?v.market:(p.city?('اختر سوقك · '+p.city):'اختر سوقك');
