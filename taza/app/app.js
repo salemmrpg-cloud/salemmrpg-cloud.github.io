@@ -221,6 +221,7 @@ async function startCam(){
  }
  v.srcObject=ui.stream;v.classList.remove('hide');
  try{await v.play()}catch(e){}
+ try{v.scrollIntoView({block:'center'})}catch(e){}
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
  let n=0;
  ui.cam=setInterval(()=>{
