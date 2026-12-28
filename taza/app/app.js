@@ -207,26 +207,40 @@ function onCode(raw){
  toast('باركود غير مسجل: '+raw);
  return false;
 }
+function openScanner(){
+ const old=document.getElementById('scanov');if(old)old.remove();
+ const d=document.createElement('div');
+ d.className='scanov';d.id='scanov';
+ d.innerHTML='<video id="camv" playsinline webkit-playsinline muted autoplay></video>'
+  +'<div class="aim"></div>'
+  +'<div class="top"><span>مسح الباركود</span><button class="b2" data-act="camclose" style="padding:8px 14px">إغلاق</button></div>'
+  +'<div class="bar"><div class="hint">وجّه الكاميرا على الباركود</div><button data-act="camclose">إغلاق</button></div>';
+ document.body.appendChild(d);
+ return d.querySelector('#camv');
+}
 async function startCam(){
  if(!window.ZXing){toast('قارئ الباركود ما حمّل — اضغط تحديث التطبيق');return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الكاميرا غير متاحة — استخدم «من الصور»');return}
- const v=$('#camv');if(!v)return;
- v.setAttribute('playsinline','true');v.setAttribute('webkit-playsinline','true');v.muted=true;
+ stopCam();
+ const v=openScanner();
+ v.setAttribute('playsinline','true');v.setAttribute('webkit-playsinline','true');
+ v.muted=true;v.autoplay=true;
  try{
   ui.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
  }catch(err){
   const n=(err&&err.name)||'';
+  stopCam();
   toast(n==='NotAllowedError'?'ما سُمح بالكاميرا — اسمح لها من إعدادات المتصفح':'ما قدرت أفتح الكاميرا ('+(n||'خطأ')+')');
   return;
  }
- v.srcObject=ui.stream;v.classList.remove('hide');
+ v.srcObject=ui.stream;
  try{await v.play()}catch(e){}
- try{v.scrollIntoView({block:'center'})}catch(e){}
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
  let n=0;
  ui.cam=setInterval(()=>{
+  if(!document.getElementById('scanov')){stopCam();return}
   n++;
-  if(n>150){stopCam();toast('ما لقيت باركود — قرّب الكاميرا أو استخدم «من الصور»');return}
+  if(n>200){stopCam();toast('ما لقيت باركود — قرّب الكاميرا أو استخدم «من الصور»');return}
   if(v.readyState<2||!v.videoWidth)return;
   const w=Math.min(v.videoWidth,960),h=Math.round(v.videoHeight*w/v.videoWidth);
   cv.width=w;cv.height=h;ctx.drawImage(v,0,0,w,h);
@@ -237,7 +251,8 @@ async function startCam(){
 function stopCam(){
  if(ui.cam){clearInterval(ui.cam);ui.cam=null}
  if(ui.stream){try{ui.stream.getTracks().forEach(t=>t.stop())}catch(e){} ui.stream=null}
- const v=$('#camv');if(v){v.srcObject=null;v.classList.add('hide')}
+ const ov=document.getElementById('scanov');
+ if(ov){const v=ov.querySelector('video');if(v){try{v.pause();v.srcObject=null}catch(e){}}ov.remove()}
 }
 function decodePhoto(dataUrl){
  if(!window.ZXing)return;
@@ -281,6 +296,7 @@ document.addEventListener('click',e=>{
   if(act==='logout'){stopCam();db.session=null;ui.drawer=false;persist();location.hash='';render();return}
   if(act==='scan'){const q=$('#q');if(q)q.focus();return}
   if(act==='cam'){startCam();return}
+  if(act==='camclose'){stopCam();return}
   if(act==='gallery'){const ph=$('#ph');if(ph)ph.click();return}
   if(act==='save'){saveEntry();return}
   if(act==='req'){const n=($('#rname').value||'').trim();if(!n){toast('اكتب اسم الصنف');return}
@@ -310,11 +326,15 @@ function saveEntry(){
  const mk=curMarket();
  db.entries.push({id:'e'+Date.now(),uuid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)),itemId:draft.itemId,expiry,day:riyadhToday(),marketId:mk.id,marketName:mk.name,q:{cs:q.cs,ou:q.ou,pc:q.pc},place:draft.place,notes:draft.notes,batch:draft.batch,photos:draft.photos.slice(),at:Date.now()});
  persist();
+ stopCam();
  const keepMk=db.marketId;
  draft={itemId:null,q:{cs:0,ou:0,pc:0},day:'',month:'',year:'',place:'رف',notes:'',batch:'',photos:[]};
  render();toast('انحفظ');
 }
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{stopCam();render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
+window.addEventListener('pagehide',stopCam);
+window.addEventListener('blur',stopCam);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/taza/app/sw.js',{scope:'/taza/app/'}).catch(()=>{}))}
 render();
 })();

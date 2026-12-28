@@ -120,3 +120,13 @@ html[data-theme="dark"] .dock button{color:#93a1b8}
 html[data-theme="dark"] .dock button.on{color:#e8eef8}
 html[data-theme="dark"] details.more summary{color:#e8eef8}
 html[data-theme="dark"] .erow .s,html[data-theme="dark"] .visit .lbl{color:#93a1b8}
+/* ---- full-screen scanner ---- */
+.scanov{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column}
+.scanov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.scanov .aim{position:absolute;inset:20% 8%;border:3px solid rgba(255,255,255,.95);border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.42);pointer-events:none}
+.scanov .aim:after{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:rgba(15,157,88,.95)}
+.scanov .bar{position:absolute;inset-inline:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72))}
+.scanov .bar .hint{color:#fff;font-size:13.5px}
+.scanov .bar button{background:#fff;color:#16233a;border:0;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700}
+.scanov .top{position:absolute;inset-inline:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.scanov .top span{color:#fff;font-size:13px}
